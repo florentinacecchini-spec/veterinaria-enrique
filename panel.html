@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{fo
 header{position:sticky;top:0;z-index:20;background:var(--dk);color:#fff}header .wrap{display:flex;align-items:center;gap:12px;min-height:62px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900;font-size:18px;margin-right:auto;line-height:1.1}.logo small{display:block;font-weight:600;font-size:13px;opacity:.8}.logo .wm{line-height:1.15}.logo small+small{color:#ff9d82;opacity:1}.logo b{font-family:Poppins,Nunito,sans-serif;font-weight:700;font-size:18px}.logo small{font-family:Poppins,Nunito,sans-serif;font-weight:500}
 header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-decoration:none;font-weight:800;padding:10px 12px;border-radius:999px;font-size:15px}header nav a.on{background:rgba(255,255,255,.14)}header nav a.cta{background:var(--sun);color:#2a1208}
-@media(max-width:640px){header .wrap{padding-block:8px}header nav{width:100%;justify-content:space-between}header nav a{padding:8px 10px;font-size:14px}}
+@media(max-width:640px){header{position:static}header .wrap{padding-block:8px;gap:8px}header nav{width:100%;justify-content:space-between}header nav a{padding:8px 10px;font-size:14px}.logo small{font-size:12px}}
 </style>
 <header><div class="wrap">
 <a class="logo" href="panel.html" aria-label="Enrique Cecchini, médico veterinario, atención a domicilio"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8C37 8 20 25 20 47c0 28 40 65 40 65s40-37 40-65C100 25 83 8 60 8z" fill="#ff7a59"/><circle cx="60" cy="47" r="24" fill="#fff"/><g fill="#1b2450"><ellipse cx="60" cy="53" rx="8.5" ry="7"/><circle cx="50.5" cy="44.5" r="3.6"/><circle cx="56" cy="38.5" r="3.6"/><circle cx="64" cy="38.5" r="3.6"/><circle cx="69.5" cy="44.5" r="3.6"/></g></svg><span class="wm"><b>Enrique Cecchini</b><small>Médico veterinario</small><small>Atención a domicilio</small></span></a>
@@ -44,6 +44,17 @@ header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-deco
 </style>
 
 
+<style>
+.sec{padding:48px 0 0}.lead{color:var(--mute);max-width:40em;margin-top:-4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.svc h3{margin-bottom:6px}.svc p{margin:0 0 10px;color:var(--mute)}.svc .meta{display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:var(--br)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.steps div{background:var(--soft);border-radius:18px;padding:18px}.steps b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--br);color:light-dark(#fff,#10153a);margin-bottom:8px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.hours{list-style:none;margin:0;padding:0}.hours li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.hours li:last-child{border:0}.hours span{color:var(--mute);text-align:right}
+footer{margin-top:56px;background:var(--dk);color:#dfe3f7;padding:26px 0;font-size:14px}footer a{color:#fff}
+</style>
 
 <style>
 .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:28px}
@@ -61,7 +72,7 @@ header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-deco
 .list{display:grid;gap:10px}.it{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.it .t{font-size:20px;font-weight:900;color:var(--br);min-width:62px}
 .it .grow{flex:1 1 240px}.mute{color:var(--mute)}
 .week{display:flex;gap:8px;margin:14px 0 20px}.week button{flex:1 0 96px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:8px;cursor:pointer;text-align:left}.week button span{display:block;font-size:13px;color:var(--mute)}.week button.on{border-color:var(--br);box-shadow:inset 0 0 0 1.5px var(--br)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpis div{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}.kpis b{display:block;font-size:clamp(20px,3vw,28px);font-weight:900}.kpis span{font-size:14px;color:var(--mute)}.kpis .main{background:var(--br);border-color:var(--br);color:light-dark(#fff,#10153a)}.kpis .main span{color:inherit;opacity:.85}
+.two+.card,.kpis+.two{margin-top:14px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpis div{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}.kpis b{display:block;font-size:clamp(20px,3vw,28px);font-weight:900}.kpis span{font-size:14px;color:var(--mute)}.kpis .main{background:var(--br);border-color:var(--br);color:light-dark(#fff,#10153a)}.kpis .main span{color:inherit;opacity:.85}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bars{display:grid;gap:10px}.bar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar i{display:block;height:14px;border-radius:7px;background:var(--br);margin:2px 0}.bar i.g{background:var(--sun)}
 .legend{display:flex;gap:14px;font-size:14px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--br);margin-right:5px;vertical-align:-1px}.legend i.g{background:var(--sun)}
@@ -71,8 +82,10 @@ dialog{border:0;border-radius:20px;padding:0 20px 22px;width:min(640px,calc(100v
 .fich{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin:12px 0}.fich div span{display:block;font-size:13px;color:var(--mute)}
 .addr{display:inline-block;padding:4px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}.hist{border-left:3px solid var(--line);padding-left:14px;display:grid;gap:12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:99;display:none;max-width:90vw}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){.bar{grid-template-columns:80px minmax(0,1fr);gap:8px}.bar span{overflow-wrap:anywhere}.kpis b{font-size:20px}.ph h1{font-size:30px}.tabs{margin-top:10px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
+
+
 <main id="v-panel" class="view on"><div class="wrap" id="panel"></div></main>
 
 <footer><div class="wrap row between"><span>Enrique Cecchini · Médico veterinario · Atención a domicilio</span><a href="./">Página de clientes</a></div></footer>
