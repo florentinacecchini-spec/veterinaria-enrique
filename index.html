@@ -72,21 +72,24 @@ header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-deco
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.steps div{background:var(--soft);border-radius:18px;padding:18px}.steps b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--br);color:light-dark(#fff,#10153a);margin-bottom:8px}
 @media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.accs .wrap{display:flex;flex-direction:column;gap:12px}
+.ac{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.ac summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:18px 20px;font-weight:800;font-size:19px}
+.ac summary::-webkit-details-marker{display:none}
+.ac summary>span{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:light-dark(#eef0fb,#1f2757);font-size:18px;flex:none}
+.ac .chev{width:22px;height:22px;margin-left:auto;transition:transform .2s;opacity:.6}
+.ac[open] .chev{transform:rotate(180deg)}
+.ac[open] summary{border-bottom:1.5px solid var(--line)}
+.acb{padding:16px 20px 20px}.acb .lead{margin-top:0}
+@media(max-width:640px){.ac summary{padding:15px 16px;font-size:17px}.acb{padding:14px 16px 18px}.acb .cards{grid-template-columns:minmax(0,1fr);gap:10px}}
 .hours{list-style:none;margin:0;padding:0}.hours li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.hours li:last-child{border:0}.hours span{color:var(--mute);text-align:right}
 footer{margin-top:56px;background:var(--dk);color:#dfe3f7;padding:26px 0;font-size:14px}footer a{color:#fff}
 </style>
-<section class="sec"><div class="wrap">
-<h2>Servicios a domicilio</h2>
-<p class="lead" id="pricenote">Elegí el servicio al pedir el turno. Los valores se consultan por WhatsApp.</p>
-<div class="cards" id="svcs"></div>
-</div></section>
-<section class="sec"><div class="wrap">
-<h2>Cómo funciona</h2>
-<div class="steps"><div><b>1</b><h3>Elegí día y horario</h3>Los turnos son en horarios fijos. Ves solo los que están libres.</div><div><b>2</b><h3>Creá tu cuenta</h3>Cargás tus datos, tu dirección y la ficha de cada mascota una sola vez.</div><div><b>3</b><h3>Te visitamos</h3>Después de la visita queda todo en la libreta online, con avisos de las próximas vacunas.</div></div>
-</div></section>
-<section class="sec"><div class="wrap two">
-<div class="card"><h3>Horarios de visita</h3><ul class="hours" id="hours"></ul></div>
-<div class="card"><h3>Contacto y zona</h3><div id="contact"></div><p style="margin-top:14px"><a class="btn" href="#turno">Reservar turno</a></p></div>
+<section class="sec accs"><div class="wrap">
+<details class="ac"><summary><span>💲</span>Servicios y precios<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><p class="lead" id="pricenote">Elegí el servicio al pedir el turno. Los valores se consultan por WhatsApp.</p><div class="cards" id="svcs"></div></div></details>
+<details class="ac"><summary><span>📋</span>Cómo funciona<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><div class="steps"><div><b>1</b><h3>Elegí día y horario</h3>Los turnos son en horarios fijos. Ves solo los que están libres.</div><div><b>2</b><h3>Creá tu cuenta</h3>Cargás tus datos, tu dirección y la ficha de cada mascota una sola vez.</div><div><b>3</b><h3>Te visitamos</h3>Después de la visita queda todo en la libreta online, con avisos de las próximas vacunas.</div></div></div></details>
+<details class="ac"><summary><span>🕘</span>Horarios de visita<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><ul class="hours" id="hours"></ul></div></details>
+<details class="ac"><summary><span>📍</span>Contacto y zona<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><div id="contact"></div><p style="margin-top:14px"><a class="btn" href="#turno">Reservar turno</a></p></div></details>
 </div></section>
 </main>
 
@@ -199,6 +202,7 @@ const {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmail
 const {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where}=await import(FB+'firebase-firestore.js');
 const fbApp=initializeApp({apiKey:"AIzaSyAND3Ryu8SVZHimnuyAM2KGsF8ImhTQH2I",authDomain:"enrique-cecchini-veterinario.firebaseapp.com",projectId:"enrique-cecchini-veterinario",storageBucket:"enrique-cecchini-veterinario.firebasestorage.app",messagingSenderId:"197750062484",appId:"1:197750062484:web:1e17011eedc1cd5c722381"});
 const auth=getAuth(fbApp),db=getFirestore(fbApp);auth.languageCode='es';
+if(matchMedia('(min-width:761px)').matches)document.querySelectorAll('details.ac').forEach(d=>d.open=true);
 const MODE=document.body.dataset.mode||'public';
 const COLS=['clients','pets','appts','recs','moves'];
 let S={config:defaults().config,clients:[],pets:[],appts:[],recs:[],moves:[]},BUSY={},VET=null,VETOK=false,USER=null,READY=false;
