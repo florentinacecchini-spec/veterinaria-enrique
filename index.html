@@ -92,6 +92,25 @@ footer{margin-top:56px;background:var(--dk);color:#dfe3f7;padding:26px 0;font-si
 
 <style>
 .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:28px}
+.slist{display:flex;flex-direction:column;gap:8px}
+.sitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.sitem .st{flex:1;min-width:0}.sitem b{display:block;font-size:16px}.sitem small{display:block;opacity:.75;font-size:13px;font-weight:600}
+.sitem .pr{font-weight:800;white-space:nowrap}
+.rad{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+.sitem.on{border-color:var(--br);background:light-dark(#eef0fb,#1f2757)}.sitem.on .rad{border:6px solid var(--br)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.calh b{font-size:17px}
+.calnav{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;font-size:22px;cursor:pointer}.calnav:disabled{opacity:.3;cursor:default}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.calg small{font-weight:800;opacity:.6;font-size:12px;padding:4px 0}
+.cd{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;opacity:.35;font:inherit;color:inherit;min-height:40px}
+.cd b{font-size:15px}.cd i{font-style:normal;font-size:11px;font-weight:800;color:var(--br);line-height:1}
+.cd.hoy{outline:1.5px dashed var(--line)}
+.cd.ok{opacity:1;border:1.5px solid var(--br);background:light-dark(#eef0fb,#1f2757);cursor:pointer}
+.cd.ok.on{background:var(--br);color:light-dark(#fff,#10153a)}.cd.ok.on i{color:inherit}
+.callg{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.75;margin:10px 0 0}.callg .dot{width:12px;height:12px;border-radius:4px;border:1.5px solid var(--br);background:light-dark(#eef0fb,#1f2757)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.tb{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.tb.on{background:var(--sun);border-color:var(--sun);color:#2a1208}
 .stepbox{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}.stepbox h3 span{color:var(--br)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;text-align:left}.chip.on{background:var(--br);border-color:var(--br);color:light-dark(#fff,#10153a)}.chip small{display:block;font-weight:600;opacity:.8;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}label{display:block;font-weight:700;font-size:14px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
@@ -235,14 +254,19 @@ function authHTML(msg){return`<div class="stepbox" style="max-width:560px">${msg
 
 /* ---------- Turno ---------- */
 let T={};
+function goStep(){const b=$$('#turno .stepbox');const l=b[b.length-1];if(l)setTimeout(()=>l.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function rTurno(){const el=$('#turno'),c=S.config;if(T.done){const a=S.appts.find(x=>x.id===T.done);const w=a&&wa(c.phone,`Hola Enrique, reservé un turno para ${pet(a.petId).name} (${svc(a.serviceId).name}) el ${fdL(a.date)} a las ${a.time}.`);
  el.innerHTML=`<div class="ph"><h1>¡Turno reservado!</h1></div><div class="ok"><h3>${esc(svc(a.serviceId).name)} para ${esc(pet(a.petId).name)}</h3><p>${esc(fdL(a.date))} a las ${esc(a.time)} hs<br>${esc(a.address)}</p><div class="row"><a class="btn" href="#cuenta">Ver mis turnos</a>${w?`<a class="btn ghost" href="${esc(w)}">Avisar por WhatsApp</a>`:''}<button class="btn ghost" data-a="tnew">Pedir otro turno</button></div></div>`;return}
- const days=[];for(let i=0;i<30&&days.length<16;i++){const d=addD(today(),i),n=slotsPub(d).length;if(n)days.push([d,n])}
+ const AV={};let first='';for(let i=0;i<45;i++){const d=addD(today(),i),n=slotsPub(d).length;if(n){AV[d]=n;if(!first)first=d}}
+ const MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+ const ym0=today().slice(0,7),ymL=addD(today(),44).slice(0,7);if(!T.month)T.month=(T.date||first||today()).slice(0,7);
+ const cal=()=>{const[y,m]=T.month.split('-').map(Number),f=new Date(y,m-1,1),off=(f.getDay()+6)%7,nd=new Date(y,m,0).getDate();let h='';for(let i=0;i<off;i++)h+='<span></span>';for(let dd=1;dd<=nd;dd++){const k=`${y}-${pad(m)}-${pad(dd)}`,n=AV[k];h+=n?`<button type="button" class="cd ok ${T.date===k?'on':''}" data-a="tdate" data-k="${k}" aria-label="${esc(fdL(k))}, ${n} horarios"><b>${dd}</b><i>${n}</i></button>`:`<span class="cd ${k===today()?'hoy':''}"><b>${dd}</b></span>`}
+  return `<div class="calh"><button type="button" class="calnav" data-a="tmon" data-k="-1" ${T.month<=ym0?'disabled':''} aria-label="Mes anterior">‹</button><b>${MS[m-1][0].toUpperCase()+MS[m-1].slice(1)} ${y}</b><button type="button" class="calnav" data-a="tmon" data-k="1" ${T.month>=ymL?'disabled':''} aria-label="Mes siguiente">›</button></div><div class="calg">${['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(x=>`<small>${x}</small>`).join('')}${h}</div><p class="callg"><span class="dot"></span> Días con horarios libres (el número es cuántos quedan)</p>`};
  const u=me();
  el.innerHTML=`<div class="ph"><h1>Pedir turno a domicilio</h1></div>
- <div class="stepbox"><h3><span>1.</span> ¿Qué necesitás?</h3><div class="chips">${[...c.services,OTRO].map(s=>`<button class="chip ${T.svc===s.id?'on':''}" data-a="tsvc" data-k="${esc(s.id)}">${esc(s.name)}<small>${s.id==='otro'?'Contanos abajo':esc(s.min)+' min'}${c.showPrices&&+s.price?' · '+money(s.price):''}</small></button>`).join('')}</div></div>
- ${T.svc?`<div class="stepbox"><h3><span>2.</span> Elegí el día</h3><p class="mute" style="margin:-4px 0 10px">Los turnos se piden con 24 hs de anticipación. ¿Es una urgencia? Llamá o escribí por WhatsApp (los mensajes pueden demorar en responderse, sobre todo durante las visitas).</p>${days.length?`<div class="chips">${days.map(([d,n])=>`<button class="chip ${T.date===d?'on':''}" data-a="tdate" data-k="${d}">${fd(d)}<small>${n} horario${n===1?'':'s'} libre${n===1?'':'s'}</small></button>`).join('')}</div>`:'<p class="empty">No hay horarios libres en las próximas semanas. Escribí por WhatsApp.</p>'}</div>`:''}
- ${T.date?`<div class="stepbox"><h3><span>3.</span> Elegí el horario</h3><div class="chips">${slotsPub(T.date).map(t=>`<button class="chip ${T.time===t?'on':''}" data-a="ttime" data-k="${t}">${t} hs</button>`).join('')}</div></div>`:''}
+ <div class="stepbox"><h3><span>1.</span> ¿Qué necesitás?</h3><div class="slist">${[...c.services,OTRO].map(s=>`<button type="button" class="sitem ${T.svc===s.id?'on':''}" data-a="tsvc" data-k="${esc(s.id)}"><span class="rad"></span><span class="st"><b>${esc(s.name)}</b><small>${s.id==='otro'?'Contanos qué le pasa en el último paso':esc(s.min)+' min aprox.'}</small></span>${c.showPrices&&+s.price?`<span class="pr">${money(s.price)}</span>`:''}</button>`).join('')}</div></div>
+ ${T.svc?`<div class="stepbox"><h3><span>2.</span> Elegí el día</h3><p class="mute" style="margin:-4px 0 10px">Los turnos se piden con 24 hs de anticipación. ¿Es una urgencia? Llamá o escribí por WhatsApp (los mensajes pueden demorar en responderse, sobre todo durante las visitas).</p>${first?cal():'<p class="empty">No hay horarios libres en las próximas semanas. Escribí por WhatsApp.</p>'}</div>`:''}
+ ${T.date?`<div class="stepbox"><h3><span>3.</span> Elegí el horario</h3><p class="mute" style="margin:-4px 0 10px">${esc(fdL(T.date))}</p><div class="tgrid">${slotsPub(T.date).map(t=>`<button type="button" class="tb ${T.time===t?'on':''}" data-a="ttime" data-k="${t}">${t}</button>`).join('')}</div></div>`:''}
  ${T.time?(u?`<div class="stepbox"><h3><span>4.</span> Confirmá los datos</h3><form data-f="book" class="grid">
   ${S.pets.some(p=>p.clientId===u.id)?`<label>Mascota<select name="petId">${S.pets.filter(p=>p.clientId===u.id).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.species)})</option>`).join('')}<option value="__new">+ Otra mascota</option></select></label>`:'<input type="hidden" name="petId" value="__new">'}
   <label>Nombre de la mascota nueva<input name="pname" placeholder="Solo si es una mascota nueva"></label><label>Especie<select name="pspecies"><option>Perro</option><option>Gato</option><option>Otro</option></select></label>
@@ -396,7 +420,7 @@ const A={close:()=>dlg.close(),auth:d=>{AUTH=d.k;render()},
  forgot:async()=>{const em=($('form[data-f=login] [name=email]')||{}).value||'';if(!em.trim())return toast('Escribí tu email arriba y tocá de nuevo');try{await sendPasswordResetEmail(auth,em.trim());toast('Te mandamos un mail para crear una clave nueva')}catch(e){toast(fbErr(e))}},
  verify:async()=>{try{await sendEmailVerification(USER);toast('Te mandamos el mail de confirmación')}catch(e){toast(fbErr(e))}},
  verified:async()=>{try{await USER.reload();USER=auth.currentUser;await USER.getIdToken(true);resub();render();toast(USER.emailVerified?'¡Email confirmado!':'Todavía no figura confirmado')}catch(e){toast(fbErr(e))}},
- tsvc:d=>{T={svc:d.k};rTurno()},tdate:d=>{T={svc:T.svc,date:d.k};rTurno()},ttime:d=>{T.time=d.k;rTurno()},tnew:()=>{T={};rTurno()},
+ tsvc:d=>{T={svc:d.k,month:T.month};rTurno();goStep()},tdate:d=>{T={svc:T.svc,month:T.month,date:d.k};rTurno();goStep()},ttime:d=>{T.time=d.k;rTurno();goStep()},tmon:d=>{const[y,m]=T.month.split('-').map(Number),x=new Date(y,m-1+(+d.k),1);T.month=`${x.getFullYear()}-${pad(x.getMonth()+1)}`;rTurno()},tnew:()=>{T={};rTurno()},
  ctab:d=>{CT=d.k;rCuenta()},vtab:d=>{VT=d.k;rPanel()},vgo:d=>{VD=d.k;vAgenda()},av:d=>{AV=d.k;if(AV==='mes')AM=VD.slice(0,7);vAgenda()},am:d=>{if(d.n==='0')AM=today().slice(0,7);else{const x=pd(AM+'-01');x.setMonth(x.getMonth()+(+d.n));AM=ymd(x).slice(0,7)}vMes()},mgo:d=>{VD=d.k;AV='dia';vAgenda()},vd:d=>{VD=d.n==='0'?today():addD(VD,+d.n);vAgenda()},rf:d=>{RF=d.k;vRec()},
  petView:d=>petView(d.id),petForm:d=>petForm(d.id,d.cli||(role()==='client'&&me()?me().id:'')),recForm:d=>recForm(d.pet,d.id),cliForm:d=>cliForm(d.id),apptForm:()=>apptForm(),attend:d=>attend(d.id),moveForm:d=>moveForm(d.k),
  petDel:d=>confirmBox('¿Eliminar esta mascota y su historial?',()=>{del('pets',d.id);if(role()==='vet')S.recs.filter(r=>r.petId===d.id).forEach(r=>del('recs',r.id));render();toast('Mascota eliminada')},'Eliminar'),
