@@ -39,9 +39,9 @@ header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-deco
 .hero svg{width:100%;height:auto;display:block}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}.badges li{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:24px}.hero svg{max-width:340px;margin:-20px auto 0}}
-.urgbar{background:var(--sun);color:#2a1208;font-size:15px;font-weight:700;text-align:center;padding:8px 14px}.urgbar a{color:inherit;font-weight:900}.urg{font-size:18px}
+.wab{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;background:#25d366;color:#fff;font-weight:800;font-size:15px;text-decoration:none;border-radius:999px;padding:12px 16px 12px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}.wab svg{width:30px;height:30px;flex:none}.wab[hidden]{display:none}@media(max-width:640px){.wab span{display:none}.wab{padding:13px}}.urgbar{background:var(--sun);color:#2a1208;font-size:15px;font-weight:700;text-align:center;padding:8px 14px}.urgbar a{color:inherit;font-weight:900}.urg{font-size:18px}
 </style>
-<div class="urgbar" id="urgbar" hidden></div>
+<div class="urgbar" id="urgbar" hidden></div><a class="wab" id="wab" hidden target="_blank" rel="noopener" aria-label="Urgencias por WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.5 9.8 10.2 5.2 16 5.2s10.5 4.7 10.5 10.5S21.8 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg><span>Urgencias</span></a>
 
 <main id="v-inicio" class="view">
 <section class="hero"><div class="wrap">
@@ -213,6 +213,7 @@ const cli=id=>S.clients.find(c=>c.id===id)||{name:'(sin dueño)'};
 const pet=id=>S.pets.find(p=>p.id===id)||{name:'(sin mascota)',species:''};
 function slotsFor(date){const d=pd(date),list=(S.config.slots[d.getDay()]||'').split(/[,\s]+/).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>x.padStart(5,'0')).sort();
  const taken=new Set(S.appts.filter(a=>a.date===date&&a.status!=='cancelado').map(a=>a.time));Object.values(BUSY).forEach(b=>{if(b.date===date)taken.add(b.time)});return list.filter(t=>!taken.has(t)&&!(date===today()&&t<=nowHM()))}
+const ANT=24;function slotsPub(date){const lim=Date.now()+ANT*3600e3;return slotsFor(date).filter(t=>new Date(date+'T'+t+':00').getTime()>=lim)}
 function reminders(petIds){const m={};for(const r of S.recs){if(!r.next||(petIds&&!petIds.includes(r.petId))||!S.pets.some(p=>p.id===r.petId))continue;const k=r.petId+'|'+r.kind+'|'+String(r.name).toLowerCase();if(!m[k]||m[k].date<r.date)m[k]=r}
  return Object.values(m).map(r=>({...r,days:diff(r.next)})).sort((a,b)=>a.next<b.next?-1:1)}
 function remPill(d){return d<0?`<span class="pill red">Vencida hace ${-d} día${d===-1?'':'s'}</span>`:d<=30?`<span class="pill warn">${d===0?'Hoy':'En '+d+' día'+(d===1?'':'s')}</span>`:`<span class="pill ok">Al día</span>`}
@@ -223,7 +224,7 @@ function rHome(){const c=S.config;
  $('#pricenote').textContent=c.showPrices?'Elegí el servicio al pedir el turno. Los valores incluyen la visita a domicilio.':'Elegí el servicio al pedir el turno. Los valores se consultan por WhatsApp.';
  $('#svcs').innerHTML=c.services.map(s=>`<div class="card svc"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="meta"><span>${esc(s.min)} min aprox.</span><span>${c.showPrices&&+s.price?money(s.price):''}</span></div></div>`).join('');
  $('#hours').innerHTML=ORD.map(d=>{const l=(c.slots[d]||'').split(/[,\s]+/).filter(Boolean);return`<li><b>${DIAS[d]}</b><span>${l.length?esc(l.join(' · ')):'Sin visitas'}</span></li>`}).join('');
- const w=wa(c.phone,'Hola Enrique, quería hacer una consulta.');const ub=$('#urgbar');if(ub){ub.hidden=!c.urgent;if(c.urgent)ub.innerHTML=`<b>Urgencias:</b> <a href="tel:+${esc(digits(c.urgent))}">${esc(c.urgent)}</a> · <a href="${esc(wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.'))}">WhatsApp</a>`}
+ const w=wa(c.phone,'Hola Enrique, quería hacer una consulta.');const ub=$('#urgbar');if(ub){ub.hidden=!c.urgent;{const wb=$('#wab');if(wb){wb.hidden=!c.urgent;if(c.urgent)wb.href=wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.')}}if(c.urgent)ub.innerHTML=`<b>Urgencias:</b> <a href="tel:+${esc(digits(c.urgent))}">${esc(c.urgent)}</a> · <a href="${esc(wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.'))}">WhatsApp</a>`}
  $('#contact').innerHTML=`<p>Atención exclusivamente a domicilio${c.zone?' en '+esc(c.zone):''}.</p>${c.phone?`<p><b>WhatsApp:</b> ${esc(c.phone)}${w?` · <a href="${esc(w)}">Escribir</a>`:''}</p>`:''}${c.urgent?'<p class="urg">'+`<b>Urgencias:</b> <a href="tel:+${esc(digits(c.urgent))}">${esc(c.urgent)}</a> · <a href="${esc(wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.'))}">WhatsApp</a>`+'</p>':''}`}
 
 /* ---------- Auth (dueños) ---------- */
@@ -236,12 +237,12 @@ function authHTML(msg){return`<div class="stepbox" style="max-width:560px">${msg
 let T={};
 function rTurno(){const el=$('#turno'),c=S.config;if(T.done){const a=S.appts.find(x=>x.id===T.done);const w=a&&wa(c.phone,`Hola Enrique, reservé un turno para ${pet(a.petId).name} (${svc(a.serviceId).name}) el ${fdL(a.date)} a las ${a.time}.`);
  el.innerHTML=`<div class="ph"><h1>¡Turno reservado!</h1></div><div class="ok"><h3>${esc(svc(a.serviceId).name)} para ${esc(pet(a.petId).name)}</h3><p>${esc(fdL(a.date))} a las ${esc(a.time)} hs<br>${esc(a.address)}</p><div class="row"><a class="btn" href="#cuenta">Ver mis turnos</a>${w?`<a class="btn ghost" href="${esc(w)}">Avisar por WhatsApp</a>`:''}<button class="btn ghost" data-a="tnew">Pedir otro turno</button></div></div>`;return}
- const days=[];for(let i=0;i<28&&days.length<16;i++){const d=addD(today(),i),n=slotsFor(d).length;if(n)days.push([d,n])}
+ const days=[];for(let i=0;i<30&&days.length<16;i++){const d=addD(today(),i),n=slotsPub(d).length;if(n)days.push([d,n])}
  const u=me();
  el.innerHTML=`<div class="ph"><h1>Pedir turno a domicilio</h1></div>
  <div class="stepbox"><h3><span>1.</span> ¿Qué necesitás?</h3><div class="chips">${[...c.services,OTRO].map(s=>`<button class="chip ${T.svc===s.id?'on':''}" data-a="tsvc" data-k="${esc(s.id)}">${esc(s.name)}<small>${s.id==='otro'?'Contanos abajo':esc(s.min)+' min'}${c.showPrices&&+s.price?' · '+money(s.price):''}</small></button>`).join('')}</div></div>
- ${T.svc?`<div class="stepbox"><h3><span>2.</span> Elegí el día</h3>${days.length?`<div class="chips">${days.map(([d,n])=>`<button class="chip ${T.date===d?'on':''}" data-a="tdate" data-k="${d}">${fd(d)}<small>${n} horario${n===1?'':'s'} libre${n===1?'':'s'}</small></button>`).join('')}</div>`:'<p class="empty">No hay horarios libres en las próximas semanas. Escribí por WhatsApp.</p>'}</div>`:''}
- ${T.date?`<div class="stepbox"><h3><span>3.</span> Elegí el horario</h3><div class="chips">${slotsFor(T.date).map(t=>`<button class="chip ${T.time===t?'on':''}" data-a="ttime" data-k="${t}">${t} hs</button>`).join('')}</div></div>`:''}
+ ${T.svc?`<div class="stepbox"><h3><span>2.</span> Elegí el día</h3><p class="mute" style="margin:-4px 0 10px">Los turnos se piden con 24 hs de anticipación. ¿Es una urgencia? Escribile por WhatsApp.</p>${days.length?`<div class="chips">${days.map(([d,n])=>`<button class="chip ${T.date===d?'on':''}" data-a="tdate" data-k="${d}">${fd(d)}<small>${n} horario${n===1?'':'s'} libre${n===1?'':'s'}</small></button>`).join('')}</div>`:'<p class="empty">No hay horarios libres en las próximas semanas. Escribí por WhatsApp.</p>'}</div>`:''}
+ ${T.date?`<div class="stepbox"><h3><span>3.</span> Elegí el horario</h3><div class="chips">${slotsPub(T.date).map(t=>`<button class="chip ${T.time===t?'on':''}" data-a="ttime" data-k="${t}">${t} hs</button>`).join('')}</div></div>`:''}
  ${T.time?(u?`<div class="stepbox"><h3><span>4.</span> Confirmá los datos</h3><form data-f="book" class="grid">
   ${S.pets.some(p=>p.clientId===u.id)?`<label>Mascota<select name="petId">${S.pets.filter(p=>p.clientId===u.id).map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.species)})</option>`).join('')}<option value="__new">+ Otra mascota</option></select></label>`:'<input type="hidden" name="petId" value="__new">'}
   <label>Nombre de la mascota nueva<input name="pname" placeholder="Solo si es una mascota nueva"></label><label>Especie<select name="pspecies"><option>Perro</option><option>Gato</option><option>Otro</option></select></label>
@@ -418,7 +419,7 @@ const F={
   const c={id:u.uid,name:d.name.trim(),email:em,phone:d.phone,address:d.address,ownerUid:u.uid,ownerEmail:em,created:today()};USER=u;await upsert('clients',c);
   sendEmailVerification(u).catch(()=>{});AUTH='login';render();toast('Cuenta creada. Te mandamos un mail para confirmar tu email.')}catch(e){toast(fbErr(e))}},
  async book(d){let u=me();if(!u)return toast('Completá tus datos en Mi cuenta');let pid=d.petId;
-  if(!slotsFor(T.date).includes(T.time)){T.time=null;rTurno();return toast('Ese horario se acaba de ocupar, elegí otro')}
+  if(!slotsPub(T.date).includes(T.time)){T.time=null;rTurno();return toast('Ese horario ya no está disponible, elegí otro')}
   const id=uid();try{await setDoc(doc(db,'busy',bid(T.date,T.time)),{date:T.date,time:T.time,ownerUid:USER.uid,apptId:id})}catch(e){T.time=null;rTurno();return toast('Ese horario se acaba de ocupar, elegí otro')}
   if(pid==='__new'){if(!d.pname?.trim()){deleteDoc(doc(db,'busy',bid(T.date,T.time))).catch(()=>{});return toast('Escribí el nombre de la mascota')}
    const p={id:uid(),clientId:u.id,...own(u),name:d.pname.trim(),species:d.pspecies,breed:'',sex:'',birth:'',weight:'',color:'',neutered:'',chip:'',allergies:'',notes:'',photo:''};upsert('pets',p);pid=p.id}
