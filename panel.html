@@ -86,6 +86,7 @@ button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{fo
 @media (max-width:520px){.avcol{flex-direction:column;align-items:center}.avrows{width:100%}.avcol .avprev{width:96px;height:96px}.avsw{gap:8px}.avsw .sw,.avsw .swo{width:32px;height:32px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>.pn{display:flex;gap:6px;align-items:center}.pn input{width:96px;flex:none}.pn select{flex:1;min-width:0}.pgrp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.pgrp>summary{cursor:pointer;padding:6px 0;list-style:none;font-size:17px}.pgrp>summary::-webkit-details-marker{display:none}.pgrp>summary::before{content:'▸ '}.pgrp[open]>summary::before{content:'▾ '}.ptab .ck{font-weight:600;gap:6px}.ptab .ck input{width:auto}</style>
 </head>
 <body data-mode="panel">
 <style>
@@ -201,10 +202,68 @@ function defaults(){return{config:{name:'Enrique Cecchini',phone:'',urgent:'299 
  clients:[],pets:[],appts:[],recs:[],moves:[],vetHash:null,demo:false}}
 function ageM(b,at){if(!b)return null;const x=pd(b),y=pd(at||today());return(y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth()-(y.getDate()<x.getDate()?1:0)}
 function ageTxt(b){const m=ageM(b);if(m===null)return'';if(m<1)return'menos de 1 mes';if(m<12)return m+(m===1?' mes':' meses');const a=Math.floor(m/12);return a+(a===1?' año':' años')}
-function nextFor(kind,name,pet,date){if(!date)return'';const m=pet?ageM(pet.birth,date):null;let d=0;
+/* ---------- Plan sanitario: vacunas, desparasitación y controles (editable en Ajustes del panel) ---------- */
+const PU={s:'semanas',m:'meses',a:'años'},PU1={s:'semana',m:'mes',a:'año'};
+const pl=(sp,k,n,f,fu,t,tu,e,eu,o)=>({sp,k,n,f,fu,t,tu,e,eu,o:!!o});
+const PLAN0=[
+ pl('Perro','vacuna','Polivalente (séxtuple/óctuple)',6,'s',16,'s',3,'s'),
+ pl('Perro','vacuna','Polivalente (séxtuple/óctuple)',16,'s','','s',12,'m'),
+ pl('Perro','vacuna','Antirrábica',3,'m','','m',12,'m'),
+ pl('Perro','vacuna','Tos de las perreras',8,'s','','m',12,'m',1),
+ pl('Perro','desparasitacion','Interna',2,'s',3,'m',2,'s'),
+ pl('Perro','desparasitacion','Interna',3,'m',6,'m',1,'m'),
+ pl('Perro','desparasitacion','Interna',6,'m','','m',3,'m'),
+ pl('Perro','desparasitacion','Externa',8,'s','','m',1,'m'),
+ pl('Perro','control','Control de salud',1,'a',7,'a',12,'m'),
+ pl('Perro','control','Control de salud',7,'a','','a',6,'m'),
+ pl('Gato','vacuna','Triple felina',6,'s',16,'s',3,'s'),
+ pl('Gato','vacuna','Triple felina',16,'s','','s',12,'m'),
+ pl('Gato','vacuna','Antirrábica',3,'m','','m',12,'m'),
+ pl('Gato','vacuna','Leucemia felina',8,'s','','m',12,'m',1),
+ pl('Gato','desparasitacion','Interna',3,'s',3,'m',2,'s'),
+ pl('Gato','desparasitacion','Interna',3,'m',6,'m',1,'m'),
+ pl('Gato','desparasitacion','Interna',6,'m','','m',3,'m'),
+ pl('Gato','desparasitacion','Externa',8,'s','','m',1,'m'),
+ pl('Gato','control','Control de salud',1,'a',7,'a',12,'m'),
+ pl('Gato','control','Control de salud',7,'a','','a',6,'m')];
+const plan=()=>Array.isArray(S.config.plan)&&S.config.plan.length?S.config.plan:PLAN0;
+const addI=(s,n,u)=>{n=+n||0;if(u==='s')return addD(s,n*7);const d=pd(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+(u==='a'?12*n:n));d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ymd(d)};
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function pkey(kind,name){if(kind==='control'||kind==='consulta')return'control';const s=nrm(name);let k=(s.match(/[a-zñ]+/)||[''])[0];
+ if(/sextu|octu|quintu|polival|parvo|moquillo/.test(s))k='polivalente';else if(/rabi/.test(s))k='antirrabica';else if(/triple|trival|panleuc/.test(s))k='triple';else if(/leuc|felv/.test(s))k='leucemia';else if(/tos|bordet|perrera/.test(s))k='tos';
+ else if(kind==='desparasitacion')k=/extern|pulga|garrap|pipet|collar/.test(s)?'externa':'interna';return kind+'|'+k}
+const pLines=(p,key)=>plan().filter(l=>l.sp===p.species&&(!key||pkey(l.k,l.n)===key));
+const inLine=(l,b,date)=>date>=addI(b,l.f,l.fu)&&(l.t===''||l.t==null||date<addI(b,l.t,l.tu));
+const pAgeTxt=(n,u)=>u==='s'?(+n===1?'la semana':`las ${n} semanas`):u==='m'?(+n===1?'el mes':`los ${n} meses`):(+n===1?'el año':`los ${n} años`);
+function nextFor(kind,name,p,date){if(!date)return'';const ls=p&&p.species?pLines(p,pkey(kind,name)):[];
+ if(ls.length&&kind!=='consulta'){const l=(p.birth&&ls.find(l=>inLine(l,p.birth,date)))||ls.find(l=>l.t===''||l.t==null)||ls[ls.length-1];return addI(date,l.e,l.eu)}
+ const m=p?ageM(p.birth,date):null;let d=0;
  if(kind==='vacuna')d=(m!==null&&m<4&&/Polivalente|Triple/.test(name))?21:365;
  else if(kind==='desparasitacion')d=/Externa/i.test(name)?30:(m!==null&&m<6?30:90);
  return d?addD(date,d):''}
+/* Recordatorios del plan para mascotas sin registro (o con registro sin próxima fecha) */
+function planRem(p){const out=[],seen=new Set(),T=today();
+ for(const l of pLines(p)){const key=pkey(l.k,l.n);if(seen.has(key))continue;seen.add(key);
+  const ls=pLines(p,key).slice().sort((a,b)=>(a.f*({s:7,m:30.4,a:365}[a.fu]))-(b.f*({s:7,m:30.4,a:365}[b.fu])));
+  const rs=S.recs.filter(r=>r.petId===p.id&&r.date&&pkey(r.kind,r.name)===key).sort((a,b)=>b.date.localeCompare(a.date));
+  const kind=l.k,name=ls.find(x=>x.t===''||x.t==null)?.n||l.n,opt=ls.every(x=>x.o);
+  if(rs.length){const last=rs[0];if(last.next)continue;const nx=nextFor(kind==='control'?'control':last.kind,last.name||name,p,last.date);if(nx)out.push({id:'p'+key,petId:p.id,kind,name,date:last.date,next:nx,plan:1});continue}
+  if(opt||!p.birth)continue;const f=ls[0],st=addI(p.birth,f.f,f.fu);
+  if(st>T)out.push({id:'p'+key,petId:p.id,kind,name:ls[0].n,date:'',next:st,plan:1,first:pAgeTxt(f.f,f.fu)});
+  else out.push({id:'p'+key,petId:p.id,kind,name,date:'',next:T,plan:1,none:1,from:pAgeTxt(f.f,f.fu)})}
+ return out}
+function allRem(petIds){const base=reminders(petIds),pets=S.pets.filter(p=>!petIds||petIds.includes(p.id));
+ return base.concat(pets.flatMap(planRem).map(r=>({...r,days:r.none?0:diff(r.next)}))).sort((a,b)=>(a.none?1:0)-(b.none?1:0)||(a.next<b.next?-1:a.next>b.next?1:0))}
+const remWhen=r=>r.none?`No figura en la libreta (corresponde desde ${r.from} de edad)`:r.first?`Le toca desde el ${fdn(r.next)}, ${('a '+r.first).replace(/^a el /,'al ')} de edad`:`Próxima: ${fdn(r.next)}`+(r.date?` · última: ${fdn(r.date)}`:'');
+const remShort=r=>r.none?'sin registro':fdn(r.next);
+function remPill2(r){return r.none?'<span class="pill warn">Sin registro</span>':remPill(r.days)}
+/* Editor del plan (panel, Ajustes) */
+const KPLAN={vacuna:'Vacuna',desparasitacion:'Desparasitación',control:'Control'};
+const uSel=(nm,v)=>`<select name="${nm}" aria-label="Unidad">${Object.entries(PU).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
+function planEditor(){const P=plan().map((l,i)=>({...l,i}));
+ const grp=sp=>`<details class="pgrp" ${sp==='Perro'?'open':''}><summary><b>${sp==='Perro'?'Perros':'Gatos'}</b> <span class="mute">(${P.filter(l=>l.sp===sp).length} líneas)</span></summary><table class="stack ptab"><thead><tr><th>Tipo</th><th>Nombre</th><th>Desde la edad</th><th>Hasta la edad</th><th>Repetir cada</th><th>Opcional</th><th></th></tr></thead><tbody>${P.filter(l=>l.sp===sp).map(l=>{const i=l.i;return`<tr><td><input type="hidden" name="sp${i}" value="${esc(l.sp)}"><select name="k${i}" aria-label="Tipo">${Object.entries(KPLAN).map(([k,t])=>`<option value="${k}" ${l.k===k?'selected':''}>${t}</option>`).join('')}</select></td><td><input name="n${i}" value="${esc(l.n)}" aria-label="Nombre"></td><td><span class="pn"><input name="f${i}" inputmode="numeric" value="${esc(l.f)}" aria-label="Desde">${uSel('fu'+i,l.fu)}</span></td><td><span class="pn"><input name="t${i}" inputmode="numeric" value="${esc(l.t??'')}" placeholder="Sin límite" aria-label="Hasta">${uSel('tu'+i,l.tu)}</span></td><td><span class="pn"><input name="e${i}" inputmode="numeric" value="${esc(l.e)}" aria-label="Cada">${uSel('eu'+i,l.eu)}</span></td><td><label class="ck"><input type="checkbox" name="o${i}" ${l.o?'checked':''}> Según riesgo</label></td><td><button type="button" class="btn red sm" data-a="planDel" data-k="${i}">Quitar</button></td></tr>`}).join('')}</tbody></table><button type="button" class="btn ghost sm" data-a="planAdd" data-k="${sp}" style="margin-top:8px">+ Línea para ${sp==='Perro'?'perros':'gatos'}</button></details>`;
+ return`<form data-f="plan" class="card" style="margin-top:14px"><h3>Calendario de vacunas, desparasitación y controles</h3><p class="mute" style="margin:0 0 8px">Con esto la página calcula los recordatorios de cada mascota según su edad y lo que cargaste en la libreta, aunque no tenga turno. Si una línea tiene "hasta la edad", después sigue la línea siguiente del mismo nombre (por ejemplo, cachorro y adulto). "Según riesgo" no avisa si la mascota nunca la recibió.</p>${grp('Perro')}${grp('Gato')}<div class="row" style="margin-top:12px"><button class="btn">Guardar calendario</button><button type="button" class="btn ghost" data-a="planReset">Volver al sugerido</button></div></form>`}
+function planRead(d){return plan().map((l,i)=>i).filter(i=>('n'+i) in d).map(i=>pl(d['sp'+i],d['k'+i],(d['n'+i]||'').trim()||'Sin nombre',+d['f'+i]||0,d['fu'+i],String(d['t'+i]||'').trim()===''?'':+d['t'+i]||0,d['tu'+i],+d['e'+i]||1,d['eu'+i],d['o'+i]))}
 
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const {initializeApp}=await import(FB+'firebase-app.js');
@@ -342,27 +401,27 @@ function rCuenta(){const el=$('#cuenta');if(!READY){el.innerHTML='<p class="empt
  if(!USER){el.innerHTML=`<div class="ph"><h1>Mi cuenta</h1></div><p class="lead">Ingresá para ver la ficha de tus mascotas, tus turnos y los recordatorios de vacunas.</p>${authHTML()}`;return}
  const u=me();
  if(!u){el.innerHTML=`<div class="ph"><h1>Completá tus datos</h1><button class="btn ghost" data-a="logout">Salir</button></div><form data-f="me" class="grid stepbox" style="max-width:640px"><label>Nombre y apellido<input name="name" required></label><label>Celular / WhatsApp<input name="phone" type="tel" required></label><label style="grid-column:1/-1">Dirección (calle, número y localidad)<input name="address" required></label><button class="btn" style="grid-column:1/-1">Guardar</button></form>`;return}
- const pets=S.pets.filter(p=>p.clientId===u.id),rem=reminders(pets.map(p=>p.id)).filter(r=>r.days<=30);
+ const pets=S.pets.filter(p=>p.clientId===u.id),rem=allRem(pets.map(p=>p.id)).filter(r=>r.days<=30);
  el.innerHTML=`<div class="ph"><h1>Hola, ${esc(first(u.name))}</h1><div class="row"><a class="btn sun" href="#turno">Pedir turno</a><button class="btn ghost" data-a="logout">Salir</button></div></div>
  ${USER.emailVerified?'':`<div class="ok" style="margin-top:14px"><b>Confirmá tu email</b> con el link que te mandamos, así ves también lo que carga Enrique en la libreta. <div class="row" style="margin-top:8px"><button class="btn sm" data-a="verified">Ya lo confirmé</button><button class="btn ghost sm" data-a="verify">Reenviar mail</button></div></div>`}
- ${rem.length?`<div class="ok" style="margin-top:14px"><b>Tenés ${rem.length} recordatorio${rem.length===1?'':'s'} pendiente${rem.length===1?'':'s'}:</b> ${rem.slice(0,3).map(r=>`${esc(pet(r.petId).name)} · ${esc(r.name)} (${esc(fdn(r.next))})`).join(' · ')}</div>`:''}
+ ${rem.length?`<div class="ok" style="margin-top:14px"><b>Tenés ${rem.length} recordatorio${rem.length===1?'':'s'} pendiente${rem.length===1?'':'s'}:</b> ${rem.slice(0,3).map(r=>`${esc(pet(r.petId).name)} · ${esc(r.name)} (${esc(remShort(r))})`).join(' · ')}</div>`:''}
  <nav class="tabs scroll">${[['mascotas','Mis mascotas'],['turnos','Turnos'],['recordatorios','Recordatorios'],['datos','Mis datos']].map(([k,l])=>`<button data-a="ctab" data-k="${k}" class="${CT===k?'on':''}">${l}</button>`).join('')}</nav><div id="ct"></div>`;
  const ct=$('#ct');
  if(CT==='mascotas')ct.innerHTML=`<div class="pets">${pets.map(petCard).join('')}<button class="card pet" data-a="petForm"><span class="av">+</span><b>Agregar mascota</b></button></div>`;
  if(CT==='turnos'){const l=S.appts.filter(a=>a.clientId===u.id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));const up=l.filter(a=>a.date>=today()&&a.status==='confirmado').reverse(),old=l.filter(a=>!up.includes(a));
   ct.innerHTML=`<h3>Próximos</h3><div class="list">${up.length?up.map(a=>`<div class="card it"><span class="t">${esc(a.time)}</span><div class="grow"><b>${esc(fdL(a.date))}</b><br>${esc(svc(a.serviceId).name)} · ${esc(pet(a.petId).name)}<br><span class="mute">${esc(a.address)}</span></div><button class="btn red sm" data-a="ccancel" data-id="${esc(a.id)}">Cancelar</button></div>`).join(''):'<p class="empty">No tenés turnos próximos. <a href="#turno">Pedir uno</a></p>'}</div>
   ${old.length?`<h3 style="margin-top:24px">Historial</h3><div class="list">${old.map(a=>`<div class="card it"><div class="grow"><b>${esc(fdn(a.date))}</b> · ${esc(svc(a.serviceId).name)} · ${esc(pet(a.petId).name)}</div><span class="pill ${a.status==='cancelado'?'red':'ok'}">${esc(a.status)}</span></div>`).join('')}</div>`:''}`}
- if(CT==='recordatorios'){const all=reminders(pets.map(p=>p.id));ct.innerHTML=all.length?`<div class="list">${all.map(r=>`<div class="card it"><div class="grow"><b>${esc(pet(r.petId).name)}</b> · ${esc(KIND[r.kind])}: ${esc(r.name)}<br><span class="mute">Próxima: ${esc(fdn(r.next))} · última: ${esc(fdn(r.date))}</span></div>${remPill(r.days)}</div>`).join('')}</div><p class="mute">Cuando se acerque la fecha, pedí el turno y lo dejamos registrado en la libreta.</p>`:'<p class="empty">Todavía no hay vacunas ni desparasitaciones registradas. Se cargan después de cada visita.</p>'}
+ if(CT==='recordatorios'){const all=allRem(pets.map(p=>p.id)),nob=pets.filter(p=>!p.birth&&pLines(p).length);ct.innerHTML=`${nob.length?`<div class="ok" style="margin-bottom:14px">Para calcular el calendario de ${nob.map(p=>esc(p.name)).join(' y ')} falta la fecha de nacimiento.<div class="row" style="margin-top:8px">${nob.map(p=>`<button class="btn sm" data-a="petForm" data-id="${esc(p.id)}">Completar ${esc(p.name)}</button>`).join('')}</div></div>`:''}${all.length?`<div class="list">${all.map(r=>`<div class="card it"><div class="grow"><b>${esc(pet(r.petId).name)}</b> · ${esc(KIND[r.kind])}: ${esc(r.name)}<br><span class="mute">${esc(remWhen(r))}</span></div>${remPill2(r)}</div>`).join('')}</div><p class="mute">Las fechas salen del calendario de Enrique y de lo que carga en la libreta en cada visita. Cuando se acerque una, pedí el turno. Si tu mascota ya recibió algo que no figura, mostrale el carnet a Enrique en la próxima visita.</p>`:pets.length?'<p class="empty">No hay recordatorios por ahora.</p>':'<p class="empty">Agregá tu mascota con su fecha de nacimiento y acá vas a ver cuándo le toca cada vacuna, desparasitación y control.</p>'}`}
  if(CT==='datos')ct.innerHTML=`<form data-f="me" class="grid stepbox" style="max-width:640px"><label>Nombre y apellido<input name="name" required value="${esc(u.name)}"></label><label>Celular / WhatsApp<input name="phone" type="tel" value="${esc(u.phone)}"></label><label style="grid-column:1/-1">Dirección<input name="address" value="${esc(u.address)}"></label><label>Email<input value="${esc(u.email)}" disabled></label><button class="btn" style="grid-column:1/-1">Guardar</button></form>`}
 function petCard(p){return`<button class="card pet" data-a="petView" data-id="${esc(p.id)}">${avatar(p)}<span><b style="font-size:18px">${esc(p.name)}</b><br><span class="mute">${esc([p.species,p.breed,ageTxt(p.birth)].filter(Boolean).join(' · '))}</span></span></button>`}
 
 /* ---------- Ficha de mascota (dueño y vet) ---------- */
-function petView(id){const p=pet(id),vet=role()==='vet',o=cli(p.clientId),recs=S.recs.filter(r=>r.petId===id).sort((a,b)=>b.date.localeCompare(a.date)),rem=reminders([id]);
+function petView(id){const p=pet(id),vet=role()==='vet',o=cli(p.clientId),recs=S.recs.filter(r=>r.petId===id).sort((a,b)=>b.date.localeCompare(a.date)),rem=allRem([id]);
  const F=[['Especie',p.species],['Raza',p.breed],['Sexo',p.sex],['Nacimiento',p.birth?fdn(p.birth)+' ('+ageTxt(p.birth)+')':''],['Peso',p.weight?p.weight+' kg':''],['Color',p.color],['Castrado/a',p.neutered],['Microchip',p.chip],['Alergias',p.allergies],['Observaciones',p.notes]];
  modal(`<div class="row">${avatar(p,84)}<div><h2 style="margin:0">${esc(p.name)}</h2>${vet?`<span class="mute">Dueño: ${esc(o.name)} · ${esc(o.phone||'')}</span>`:''}</div></div>
  <div class="fich">${F.map(([k,v])=>`<div><span>${k}</span>${esc(v||'—')}</div>`).join('')}</div>
  <div class="row"><button class="btn ghost sm" data-a="petForm" data-id="${esc(id)}">Editar ficha</button>${vet?`<button class="btn sm" data-a="recForm" data-pet="${esc(id)}">+ Registrar atención</button>`:''}</div>
- <h3 style="margin-top:22px">Vacunas y desparasitación</h3>${rem.length?`<div class="list">${rem.map(r=>`<div class="it"><div class="grow"><b>${esc(r.name)}</b> <span class="mute">(${esc(KIND[r.kind])})</span><br><span class="mute">Próxima ${esc(fdn(r.next))}</span></div>${remPill(r.days)}</div>`).join('')}</div>`:'<p class="mute">Sin registros todavía.</p>'}
+ <h3 style="margin-top:22px">Vacunas, desparasitación y controles</h3>${rem.length?`<div class="list">${rem.map(r=>`<div class="it"><div class="grow"><b>${esc(r.name)}</b> <span class="mute">(${esc(KIND[r.kind])})</span><br><span class="mute">${esc(remWhen(r))}</span></div>${remPill2(r)}</div>`).join('')}</div>`:'<p class="mute">'+(p.birth?'Sin recordatorios por ahora.':'Cargá la fecha de nacimiento en la ficha para ver su calendario.')+'</p>'}
  <h3 style="margin-top:22px">Historial clínico</h3>${recs.length?`<div class="hist">${recs.map(r=>`<div><b>${esc(fdn(r.date))}</b> · ${esc(KIND[r.kind])}${r.name?': '+esc(r.name):''}${r.weight?` · ${esc(r.weight)} kg`:''}${r.notes?`<br>${esc(r.notes)}`:''}${vet?`<br><button class="btn ghost sm" data-a="recForm" data-pet="${esc(id)}" data-id="${esc(r.id)}">Editar</button>`:''}</div>`).join('')}</div>`:'<p class="mute">Todavía no hay atenciones registradas.</p>'}`)}
 function petForm(id,clientId){const p=id?pet(id):{species:'Perro'},vet=role()==='vet';
  modal(`<h2>${id?'Editar ficha':'Nueva mascota'}</h2><form data-f="pet" class="grid"><input type="hidden" name="id" value="${esc(id||'')}"><input type="hidden" name="clientId" value="${esc(clientId||p.clientId||'')}">
@@ -383,9 +442,9 @@ function recForm(petId,id){const p=pet(petId),r=id?S.recs.find(x=>x.id===id):{ki
  <label>Fecha<input name="date" id="rdate" type="date" required value="${esc(r.date)}"></label><label>Próxima dosis / control<input name="next" id="rnext" type="date" value="${esc(r.next||'')}"></label>
  <label>Peso (kg)<input name="weight" inputmode="decimal" value="${esc(r.weight||'')}"></label>
  <label style="grid-column:1/-1">Notas clínicas<textarea name="notes" rows="3">${esc(r.notes||'')}</textarea></label>
- <p class="mute" style="grid-column:1/-1;margin:0">La próxima fecha se sugiere sola (vacunas anuales, refuerzos de cachorro a 21 días, desparasitación interna cada 3 meses o mensual en cachorros, externa mensual). Podés cambiarla.</p>
+ <p class="mute" style="grid-column:1/-1;margin:0">La próxima fecha se sugiere sola según el calendario de Ajustes y la edad de la mascota. Podés cambiarla.</p>
  <div class="row" style="grid-column:1/-1"><button class="btn">Guardar</button>${id?`<button type="button" class="btn red" data-a="recDel" data-id="${esc(id)}" data-pet="${esc(petId)}">Eliminar</button>`:''}</div></form>`);
- const upd=auto=>{const k=$('#rkind').value;$('#rlist').innerHTML=(k==='vacuna'?(VAC[p.species]||VAC.Otro):k==='desparasitacion'?DES:[]).map(v=>`<option value="${esc(v)}">`).join('');if(auto)$('#rnext').value=nextFor(k,$('#rname').value,p,$('#rdate').value)};
+ const upd=auto=>{const k=$('#rkind').value;$('#rlist').innerHTML=[...new Set([...(k==='vacuna'?(VAC[p.species]||VAC.Otro):k==='desparasitacion'?DES:[]),...pLines(p).filter(l=>l.k===k).map(l=>l.n)])].map(v=>`<option value="${esc(v)}">`).join('');if(auto)$('#rnext').value=nextFor(k,$('#rname').value,p,$('#rdate').value)};
  upd(false);['rkind','rname','rdate'].forEach(i=>$('#'+i).addEventListener('change',()=>upd(true)))}
 
 /* ---------- Panel del veterinario ---------- */
@@ -436,10 +495,10 @@ function vPac(){const q=Q.toLowerCase(),cl=S.clients.filter(c=>!q||(c.name+' '+c
  const qi=$('#q');qi.oninput=e=>{Q=e.target.value;clearTimeout(vPac.h);vPac.h=setTimeout(()=>{vPac();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)}}
 function cliForm(id){const c=id?cli(id):{};modal(`<h2>${id?'Editar cliente':'Nuevo cliente'}</h2><form data-f="cli" class="grid"><input type="hidden" name="id" value="${esc(id||'')}"><label>Nombre y apellido<input name="name" required value="${esc(c.name||'')}"></label><label>Celular<input name="phone" type="tel" value="${esc(c.phone||'')}"></label><label style="grid-column:1/-1">Dirección<input name="address" value="${esc(c.address||'')}"></label><label style="grid-column:1/-1">Email (con este email el dueño puede crear su cuenta y ver sus mascotas)<input name="email" type="email" value="${esc(c.email||'')}"></label><button class="btn" style="grid-column:1/-1">Guardar</button></form>`)}
 
-function vRec(){const all=reminders().filter(r=>RF==='all'||r.days<=+RF);
- $('#vt').innerHTML=`<div class="chips">${[['30','Vencidas y próximos 30 días'],['7','Próximos 7 días'],['0','Solo vencidas'],['all','Todas']].map(([k,l])=>`<button class="chip ${RF===k?'on':''}" data-a="rf" data-k="${k}">${l}</button>`).join('')}</div>
- <div class="list" style="margin-top:14px">${all.length?all.map(r=>{const p=pet(r.petId),c=cli(p.clientId),w=wa(c.phone,`Hola ${first(c.name)}, soy Enrique Cecchini, veterinario. Te escribo porque ${p.name} tiene ${r.days<0?'vencida':'próxima'} la ${KIND[r.kind].toLowerCase()} (${r.name}) del ${fdn(r.next)}. ¿Coordinamos una visita a domicilio?`);
-  return`<div class="card it"><div class="grow"><b>${esc(p.name)}</b> · ${esc(KIND[r.kind])}: ${esc(r.name)}<br><span class="mute">${esc(c.name)} · ${esc(c.phone||'sin teléfono')} · próxima ${esc(fdn(r.next))}</span></div><div class="row">${remPill(r.days)}${w?`<a class="btn sm" href="${esc(w)}">Avisar por WhatsApp</a>`:''}</div></div>`}).join(''):'<p class="empty">No hay recordatorios en este filtro.</p>'}</div>`}
+function vRec(){const all=allRem().filter(r=>RF==='sr'?r.none:RF==='all'?1:!r.none&&r.days<=+RF);
+ $('#vt').innerHTML=`<div class="chips">${[['30','Vencidas y próximos 30 días'],['7','Próximos 7 días'],['0','Solo vencidas'],['sr','Sin registro en la libreta'],['all','Todas']].map(([k,l])=>`<button class="chip ${RF===k?'on':''}" data-a="rf" data-k="${k}">${l}</button>`).join('')}</div>
+ <div class="list" style="margin-top:14px">${all.length?all.map(r=>{const p=pet(r.petId),c=cli(p.clientId),kw=r.kind==='control'?'el control':'la '+KIND[r.kind].toLowerCase(),w=wa(c.phone,`Hola ${first(c.name)}, soy Enrique Cecchini, veterinario. `+(r.none?`En la libreta de ${p.name} no figura ${kw} (${r.name}). Si ya la recibió, me mostrás el carnet; si no, ¿coordinamos una visita a domicilio?`:r.first?`Te escribo porque a ${p.name} le toca ${r.kind==='control'?'su primer control':'su primera '+KIND[r.kind].toLowerCase()} (${r.name}) desde el ${fdn(r.next)}. ¿Coordinamos una visita a domicilio?`:`Te escribo porque ${p.name} tiene ${kw} (${r.name}) ${r.days<0?'pendiente desde':'para'} el ${fdn(r.next)}. ¿Coordinamos una visita a domicilio?`));
+  return`<div class="card it"><div class="grow"><b>${esc(p.name)}</b> · ${esc(KIND[r.kind])}: ${esc(r.name)}<br><span class="mute">${esc(c.name)} · ${esc(c.phone||'sin teléfono')} · ${esc(remWhen(r))}</span></div><div class="row">${remPill2(r)}${w?`<a class="btn sm" href="${esc(w)}">Avisar por WhatsApp</a>`:''}</div></div>`}).join(''):'<p class="empty">No hay recordatorios en este filtro.</p>'}</div>`}
 
 function vFin(){const inM=m=>m.date.slice(0,7)===FM,mv=S.moves.filter(inM);
  const inc=sum(mv.filter(m=>m.type==='ingreso'&&m.paid)),pend=sum(mv.filter(m=>m.type==='ingreso'&&!m.paid)),gas=sum(mv.filter(m=>m.type==='gasto'));
@@ -466,6 +525,7 @@ function vAj(){const c=S.config;
  $('#vt').innerHTML=`<div class="two" style="margin-top:0"><form data-f="cfg" class="card grid" style="grid-template-columns:minmax(0,1fr)"><h3>Datos de la página</h3><label>Nombre<input name="name" value="${esc(c.name)}"></label><label>WhatsApp (con característica)<input name="phone" type="tel" value="${esc(c.phone)}" placeholder="299 ..."></label><label>Ciudad y provincia (para que el GPS encuentre bien las direcciones)<input name="city" value="${esc(c.city||'')}" placeholder="Ej.: Neuquén, Neuquén"></label><label>Teléfono de urgencias<input name="urgent" type="tel" value="${esc(c.urgent||'')}"></label><label>Zona de cobertura<input name="zone" value="${esc(c.zone)}" placeholder="Ej.: barrios o localidades donde atendés"></label><label class="ck"><input type="checkbox" name="showPrices" ${c.showPrices?'checked':''}> Mostrar precios en la página</label><button class="btn">Guardar datos</button></form>
  <form data-f="hours" class="card grid" style="grid-template-columns:minmax(0,1fr)"><h3>Horarios fijos de turnos</h3><p class="mute" style="margin:0">Escribí los horarios de inicio separados por coma. Vacío = ese día no hay visitas.</p>${ORD.map(d=>`<label>${DIAS[d]}<input name="d${d}" value="${esc(c.slots[d]||'')}" placeholder="Sin visitas"></label>`).join('')}<button class="btn">Guardar horarios</button></form></div>
  <form data-f="svcs" class="card" style="margin-top:14px"><h3>Servicios y precios</h3><table class="stack"><thead><tr><th>Servicio</th><th>Descripción</th><th>Minutos</th><th>Precio</th><th></th></tr></thead><tbody>${c.services.map((s,i)=>`<tr><td><input name="n${i}" value="${esc(s.name)}" aria-label="Nombre"></td><td><input name="d${i}" value="${esc(s.desc)}" aria-label="Descripción"></td><td><input name="m${i}" inputmode="numeric" value="${esc(s.min)}" aria-label="Minutos"></td><td><input name="p${i}" inputmode="numeric" value="${esc(s.price||'')}" aria-label="Precio"></td><td><button type="button" class="btn red sm" data-a="svcDel" data-k="${i}">Quitar</button></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:10px"><button class="btn">Guardar servicios</button><button type="button" class="btn ghost" data-a="svcAdd">+ Servicio</button></div></form>
+ ${planEditor()}
  <div class="card" style="margin-top:14px"><h3>Cuenta y datos</h3><p class="mute">Entraste como ${esc(USER.email)}. Todo queda guardado en la nube y se ve desde cualquier celular o compu.</p><div class="row"><button class="btn ghost" data-a="resetPass">Cambiar clave (te llega un mail)</button><button class="btn ghost" data-a="backup">Copiar copia de seguridad</button></div></div>`}
 
 /* ---------- Acciones ---------- */
@@ -493,6 +553,9 @@ const A={close:()=>dlg.close(),auth:d=>{AUTH=d.k;render()},
  payMove:d=>{const m=S.moves.find(x=>x.id===d.id);m.paid=true;upsert('moves',m);vFin();toast('Marcado como cobrado')},
  moveDel:d=>confirmBox('¿Borrar este movimiento?',()=>{del('moves',d.id);vFin()},'Borrar'),
  svcAdd:()=>{S.config.services.push({id:uid(),name:'Nuevo servicio',desc:'',min:30,price:0});saveCfg();vAj()},
+ planAdd:d=>{S.config.plan=clean(plan());S.config.plan.push(pl(d.k,'vacuna','Nueva',1,'m','','m',12,'m',1));saveCfg();vAj()},
+ planDel:d=>{const P=clean(plan());P.splice(+d.k,1);S.config.plan=P;saveCfg();vAj()},
+ planReset:()=>confirmBox('¿Volver al calendario sugerido? Se pierden los cambios que hiciste.',()=>{delete S.config.plan;saveCfg();vAj();toast('Calendario sugerido restaurado')},'Sí, volver'),
  svcDel:d=>{if(S.config.services.length<2)return toast('Tiene que quedar al menos un servicio');S.config.services.splice(+d.k,1);saveCfg();vAj()},
  backup:async()=>{const j=JSON.stringify(S);try{await navigator.clipboard.writeText(j);toast('Copia de seguridad copiada. Pegala en un mail o nota.')}catch(e){modal(`<h2>Copia de seguridad</h2><p>Seleccioná y copiá este texto:</p><textarea rows="10" readonly>${esc(j)}</textarea>`)}},
  resetPass:async()=>{try{await sendPasswordResetEmail(auth,USER.email);toast('Te mandamos un mail para cambiar la clave')}catch(e){toast(fbErr(e))}}};
@@ -537,7 +600,8 @@ const F={
  async vset(d){try{const cr=await createUserWithEmailAndPassword(auth,d.email.trim(),d.pass);await setDoc(doc(db,'meta','vet'),{uid:cr.user.uid});await setDoc(doc(db,'config','public'),clean(S.config));toast('¡Listo! Panel creado')}catch(e){toast(fbErr(e))}},
  cfg(d){Object.assign(S.config,{name:d.name||'Enrique Cecchini',phone:d.phone,urgent:(d.urgent||'').trim(),city:(d.city||'').trim(),zone:d.zone,showPrices:!!d.showPrices});saveCfg();render();toast('Datos guardados')},
  hours(d){ORD.forEach(k=>S.config.slots[k]=(d['d'+k]||'').trim());saveCfg();render();toast('Horarios guardados')},
- svcs(d){S.config.services.forEach((s,i)=>{s.name=d['n'+i]||s.name;s.desc=d['d'+i]||'';s.min=+d['m'+i]||30;s.price=+String(d['p'+i]||'').replace(/[^\d.]/g,'')||0});saveCfg();render();toast('Servicios guardados')}};
+ svcs(d){S.config.services.forEach((s,i)=>{s.name=d['n'+i]||s.name;s.desc=d['d'+i]||'';s.min=+d['m'+i]||30;s.price=+String(d['p'+i]||'').replace(/[^\d.]/g,'')||0});saveCfg();render();toast('Servicios guardados')},
+ plan(d){S.config.plan=planRead(d);saveCfg();render();toast('Calendario guardado')}};
 document.addEventListener('change',e=>{const s=e.target;if(s.name==='petId'&&s.closest('form[data-f=book]')){const w=$('#pnewav');if(w)w.hidden=s.value!=='__new'}});
 document.addEventListener('submit',async e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const d=Object.fromEntries(new FormData(f));const b=f.querySelector('button:not([type=button])');if(b)b.disabled=true;try{await F[f.dataset.f](d,f)}catch(err){console.error(err);toast('Algo falló: '+err.message)}finally{if(b&&b.isConnected)b.disabled=false}});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
