@@ -86,8 +86,17 @@ header{position:sticky;top:0;z-index:20;background:var(--dk);color:#fff}header .
 header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-decoration:none;font-weight:800;padding:10px 12px;border-radius:999px;font-size:15px}header nav a.on{background:rgba(255,255,255,.14)}header nav a.cta{background:var(--sun);color:#2a1208}
 @media(max-width:640px){header{position:static}header .wrap{padding-block:8px;gap:8px}header nav{width:100%;justify-content:space-between}header nav a{padding:8px 10px;font-size:14px}.logo small{font-size:12px}}
 </style>
+<style>
+body header .wrap{min-height:68px}body .logo small{opacity:.75}
+body header nav{gap:2px;align-items:center}body header nav a{font-weight:700;opacity:.85}body header nav a:hover{opacity:1}
+body header nav a.on{background:none;opacity:1;border-radius:0;box-shadow:inset 0 -2px 0 var(--sun)}
+body header nav a.cta{opacity:1;border-radius:999px;margin-left:8px;padding-inline:18px}
+body .urgbar{background:#141b3d;color:#dfe3f7;font-size:14px;font-weight:600;padding:7px 14px;border-top:1px solid rgba(255,255,255,.08)}
+body .urgbar a{color:#fff;font-weight:800}body .urgbar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-right:8px;vertical-align:1px}
+@media(max-width:640px){body header nav a.cta{margin-left:0}body .urgbar{font-size:13px}body .urgbar .wanote{display:none!important}}
+</style>
 <header><div class="wrap">
-<a class="logo" href="#inicio" aria-label="Enrique Cecchini, médico veterinario, atención a domicilio"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8C37 8 20 25 20 47c0 28 40 65 40 65s40-37 40-65C100 25 83 8 60 8z" fill="#ff7a59"/><circle cx="60" cy="47" r="24" fill="#fff"/><g fill="#1b2450"><ellipse cx="60" cy="53" rx="8.5" ry="7"/><circle cx="50.5" cy="44.5" r="3.6"/><circle cx="56" cy="38.5" r="3.6"/><circle cx="64" cy="38.5" r="3.6"/><circle cx="69.5" cy="44.5" r="3.6"/></g></svg><span class="wm"><b>Enrique Cecchini</b><small>Médico veterinario</small><small>Atención a domicilio</small></span></a>
+<a class="logo" href="#inicio" aria-label="Enrique Cecchini, médico veterinario, atención a domicilio"><svg width="46" height="46" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8C37 8 20 25 20 47c0 28 40 65 40 65s40-37 40-65C100 25 83 8 60 8z" fill="#ff7a59"/><circle cx="60" cy="47" r="24" fill="#fff"/><g fill="#1b2450"><ellipse cx="60" cy="53" rx="8.5" ry="7"/><circle cx="50.5" cy="44.5" r="3.6"/><circle cx="56" cy="38.5" r="3.6"/><circle cx="64" cy="38.5" r="3.6"/><circle cx="69.5" cy="44.5" r="3.6"/></g></svg><span class="wm"><b>Enrique Cecchini</b><small>Veterinario a domicilio</small></span></a>
 <nav><a href="#inicio" data-nav="inicio">Inicio</a><a href="#cuenta" data-nav="cuenta">Mi cuenta</a><a href="#turno" data-nav="turno" class="cta">Pedir turno</a></nav>
 </div></header>
 
@@ -102,26 +111,16 @@ header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-deco
 </style>
 <div class="urgbar" id="urgbar" hidden></div><a class="wab" id="wab" hidden target="_blank" rel="noopener" aria-label="Urgencias por WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.5 9.8 10.2 5.2 16 5.2s10.5 4.7 10.5 10.5S21.8 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg><span>Urgencias</span></a>
 
-<main id="v-inicio" class="view">
+<main id="v-inicio" class="view home">
 <section class="hero"><div class="wrap">
-<div>
+<div class="h-copy">
+<p class="h-eyebrow"><span class="dot"></span>Médico veterinario · Atención a domicilio</p>
 <h1>Tu veterinario va a tu casa</h1>
-<p>Atención clínica, vacunas y controles para perros y gatos en tu domicilio, con turnos en horarios fijos. Sin viajes, sin sala de espera y sin estrés para tu mascota.</p>
+<p>Atención clínica, vacunas y controles para perros y gatos en tu domicilio. Sin viajes, sin sala de espera y sin estrés para tu mascota.</p>
 <div class="acts"><a class="btn sun" href="#turno">Primera vez: pedir turno</a><a class="btn ghost" href="#cuenta">Ya tengo ficha: ingresar</a></div>
 </div>
-<svg viewBox="0 0 520 380" role="img" aria-label="Ilustración de un perro y un gato junto a un maletín veterinario frente a una casa">
-<circle cx="400" cy="90" r="56" fill="#ff7a59"/>
-<path d="M60 380V210l120-90 120 90v170z" fill="#3a4ba6"/><path d="M40 222l140-112 140 112" fill="none" stroke="#ff7a59" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="150" y="270" width="60" height="110" rx="6" fill="#1b2450"/><rect x="95" y="230" width="38" height="38" rx="4" fill="#dde2fb"/><rect x="228" y="230" width="38" height="38" rx="4" fill="#dde2fb"/>
-<rect x="0" y="360" width="520" height="20" fill="#141b3d"/>
-<g><rect x="300" y="290" width="110" height="74" rx="12" fill="#f4f1ea"/><path d="M335 290v-14a8 8 0 0 1 8-8h24a8 8 0 0 1 8 8v14" fill="none" stroke="#f4f1ea" stroke-width="8"/><rect x="346" y="310" width="18" height="40" rx="3" fill="#e0453a"/><rect x="335" y="321" width="40" height="18" rx="3" fill="#e0453a"/></g>
-<g fill="#e8a25a"><ellipse cx="455" cy="322" rx="46" ry="30"/><rect x="418" y="330" width="14" height="34" rx="7"/><rect x="474" y="330" width="14" height="34" rx="7"/><path d="M497 305q22-20 14-40" stroke="#e8a25a" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="420" cy="282" r="30"/><ellipse cx="398" cy="270" rx="11" ry="22" fill="#b8722f" transform="rotate(20 398 270)"/><ellipse cx="443" cy="268" rx="11" ry="22" fill="#b8722f" transform="rotate(-18 443 268)"/></g>
-<g fill="#13262e"><circle cx="411" cy="280" r="4"/><circle cx="430" cy="280" r="4"/><ellipse cx="420" cy="293" rx="7" ry="5"/></g><path d="M414 301q6 6 12 0" stroke="#13262e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<g fill="#5b6770"><path d="M262 364q-4-60 24-74 28 14 24 74z"/><circle cx="286" cy="262" r="24"/><path d="M266 252l-4-26 18 14zM306 252l4-26-18 14z"/><path d="M306 356q30 4 28-26" stroke="#5b6770" stroke-width="9" fill="none" stroke-linecap="round"/></g>
-<g fill="#ffd166"><ellipse cx="278" cy="262" rx="4" ry="5"/><ellipse cx="294" cy="262" rx="4" ry="5"/></g><path d="M282 272l4 3 4-3" fill="#f3a5a5"/>
-</svg>
+<figure class="h-photo"><img class="" src="https://images.unsplash.com/photo-1573435567032-ff5982925350?auto=format&fit=crop&q=70&w=1200&h=900" srcset="https://images.unsplash.com/photo-1573435567032-ff5982925350?auto=format&fit=crop&q=70&w=600&h=450 600w, https://images.unsplash.com/photo-1573435567032-ff5982925350?auto=format&fit=crop&q=70&w=1200&h=900 1200w" sizes="(max-width:760px) 100vw, 50vw" alt="Un gato atigrado y un perro juntos en un sillón de una casa" fetchpriority="high" decoding="async"></figure>
 </div></section>
-
 <style>
 .sec{padding:48px 0 0}.lead{color:var(--mute);max-width:40em;margin-top:-4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
@@ -143,14 +142,50 @@ header nav{display:flex;gap:4px;flex-wrap:wrap}header nav a{color:#fff;text-deco
 .hours{list-style:none;margin:0;padding:0}.hours li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.hours li:last-child{border:0}.hours span{color:var(--mute);text-align:right}
 footer{margin-top:56px;background:var(--dk);color:#dfe3f7;padding:26px 0;font-size:14px}footer a{color:#fff}
 </style>
-<section class="sec accs"><div class="wrap">
-<details class="ac"><summary><span>💲</span>Servicios y precios<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><p class="lead" id="pricenote">El valor se consulta por WhatsApp. La medicación se cobra aparte.</p><div class="cards" id="svcs"></div></div></details>
-<details class="ac"><summary><span>📋</span>Cómo funciona<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><div class="steps"><div><b>1</b><h3>Elegí día y horario</h3>Ves solo los horarios libres.</div><div><b>2</b><h3>Creá tu cuenta</h3>Cargás tus datos, tu dirección y la ficha de cada mascota una sola vez.</div><div><b>3</b><h3>Te visitamos</h3>Después de la visita queda todo en la libreta online, con avisos de las próximas vacunas.</div></div></div></details>
-<details class="ac"><summary><span>🕘</span>Horarios de visita<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><ul class="hours" id="hours"></ul></div></details>
-<details class="ac"><summary><span>📍</span>Contacto y zona<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="acb"><div id="contact"></div><p style="margin-top:14px"><a class="btn" href="#turno">Reservar turno</a></p></div></details>
-</div></section>
+<section class="h-keys"><div class="wrap"><ul class="h-kgrid" id="keyfacts" aria-label="Datos principales"></ul></div></section>
+<section class="h-sec"><div class="wrap"><h2>Cómo pedir turno</h2><ol class="h-steps"><li><span class="n">1</span><div><h3>Elegí día y horario</h3><p>Ves solo los horarios libres.</p></div></li><li><span class="n">2</span><div><h3>Creá tu cuenta</h3><p>Cargás tus datos, tu dirección y la ficha de cada mascota una sola vez.</p></div></li><li><span class="n">3</span><div><h3>Te visitamos</h3><p>Después de la visita queda todo en la libreta online, con avisos de las próximas vacunas.</p></div></li></ol><p class="h-note">Los turnos se reservan con al menos 24 horas de anticipación.</p></div></section>
+<section class="h-sec"><div class="wrap"><h2>Por qué atenderte en casa</h2><ul class="h-pgrid"><li><img class="" src="https://images.unsplash.com/photo-1655306963086-a34411c0915b?auto=format&fit=crop&q=70&w=640&h=420" srcset="https://images.unsplash.com/photo-1655306963086-a34411c0915b?auto=format&fit=crop&q=70&w=320&h=210 320w, https://images.unsplash.com/photo-1655306963086-a34411c0915b?auto=format&fit=crop&q=70&w=640&h=420 640w" sizes="(max-width:760px) 100vw, 50vw" alt="Un perro y un gato durmiendo juntos en un sillón" loading="lazy" decoding="async"><div><b>Sin viajes ni sala de espera</b><p>La consulta se hace en tu casa, en el horario que reservás.</p></div></li><li><img class="" src="https://images.unsplash.com/photo-1583795128727-6ec3642408f8?auto=format&fit=crop&q=70&w=640&h=420" srcset="https://images.unsplash.com/photo-1583795128727-6ec3642408f8?auto=format&fit=crop&q=70&w=320&h=210 320w, https://images.unsplash.com/photo-1583795128727-6ec3642408f8?auto=format&fit=crop&q=70&w=640&h=420 640w" sizes="(max-width:760px) 100vw, 50vw" alt="Retrato de un gato atigrado marrón y blanco" loading="lazy" decoding="async"><div><b>Menos estrés para tu mascota</b><p>Se queda en su ambiente, sin traslados.</p></div></li><li><img class="" src="https://images.unsplash.com/photo-1551887373-3c5bd224f6e2?auto=format&fit=crop&q=70&w=640&h=420" srcset="https://images.unsplash.com/photo-1551887373-3c5bd224f6e2?auto=format&fit=crop&q=70&w=320&h=210 320w, https://images.unsplash.com/photo-1551887373-3c5bd224f6e2?auto=format&fit=crop&q=70&w=640&h=420 640w" sizes="(max-width:760px) 100vw, 50vw" alt="Un golden retriever acostado en el piso de una casa" loading="lazy" decoding="async"><div><b>Libreta sanitaria online</b><p>Después de cada visita queda todo registrado en tu cuenta.</p></div></li><li><img class="" src="https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?auto=format&fit=crop&q=70&w=640&h=420" srcset="https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?auto=format&fit=crop&q=70&w=320&h=210 320w, https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?auto=format&fit=crop&q=70&w=640&h=420 640w" sizes="(max-width:760px) 100vw, 50vw" alt="Un gato y un perro echados en el pasto" loading="lazy" decoding="async"><div><b>Avisos de vacunas</b><p>Recordatorios de las próximas vacunas y desparasitaciones.</p></div></li></ul></div></section>
+<section class="h-sec"><div class="wrap"><div class="h-cta"><img class="h-ctaimg" src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&q=70&w=1000&h=800" srcset="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&q=70&w=500&h=400 500w, https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&q=70&w=1000&h=800 1000w" sizes="(max-width:760px) 100vw, 50vw" alt="Un perro blanco y un gato gris abrazados en el pasto" loading="lazy" decoding="async"><div class="h-ctab"><h2>Pedí tu turno online</h2><p>Elegí el día y el horario que te quedan cómodos, y Enrique va a tu casa.</p><div class="acts"><a class="btn sun" href="#turno">Pedir turno</a><a class="btn ghost" href="#cuenta">Ingresar a mi cuenta</a></div></div></div><p class="h-credit">Fotos: <a href="https://unsplash.com/es" target="_blank" rel="noopener">Unsplash</a></p></div></section>
 </main>
 
+<style>
+.home{--sunk:light-dark(#c2410c,#ff9d82);--shadow:0 1px 2px rgba(20,26,60,.06),0 12px 30px -16px rgba(20,26,60,.25)}
+.home h1,.home h2,.home h3,.home .h-pgrid b,.home .h-kgrid b{font-family:Poppins,Nunito,sans-serif;font-weight:700;letter-spacing:-.01em}
+.home h1{font-size:clamp(36px,5.6vw,58px);line-height:1.05;margin-bottom:.35em}.home h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:.6em}
+.home .hero{background:radial-gradient(900px 460px at 88% -8%,#2e3d8f 0,transparent 62%),var(--dk)}
+.home .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding-block:52px 120px}
+.home .hero p{font-size:19px;line-height:1.55;opacity:1;color:#e6e9f8}
+.home .hero .h-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 20px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-weight:700;font-size:14px;color:#fff}
+.h-eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--sun);flex:none}
+.home .hero .acts{margin:28px 0 0}
+.h-photo{margin:0;border-radius:28px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);background:#2b3570}
+.h-photo img,.h-pgrid img,.h-ctaimg{width:100%;height:100%;object-fit:cover;display:block}
+.h-keys{margin-top:-80px;position:relative;z-index:2}
+.h-kgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.h-kgrid li{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.h-kgrid .k{display:block;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.h-kgrid b{display:block;font-size:20px;line-height:1.25;color:var(--ink)}.h-kgrid small{display:block;font-size:15px;color:var(--ink);margin-top:4px;line-height:1.4}
+.h-kgrid a{color:inherit}.h-kgrid .u b a{color:var(--sunk)}
+.h-ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--soft);color:var(--br);flex:none}.h-ic svg{width:24px;height:24px}.h-ic.warm{background:light-dark(#ffece5,#3a2430);color:var(--sunk)}
+.h-sec{padding:72px 0 0}
+.h-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.h-steps li{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.h-steps .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sun);color:#2a1208;font-family:Poppins,Nunito,sans-serif;font-weight:700;font-size:18px;flex:none}
+.h-steps h3{font-size:19px;margin:0 0 4px}.h-steps p{margin:0;font-size:16px}
+.h-note{margin:16px 0 0;font-size:15px;color:var(--mute)}
+.h-pgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.h-pgrid li{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.h-pgrid img{aspect-ratio:3/2;height:auto;background:var(--soft)}
+.h-pgrid li>div{padding:18px 20px 22px}.h-pgrid b{display:block;font-size:18px;line-height:1.25;margin-bottom:6px}.h-pgrid p{margin:0;font-size:16px}
+.h-cta{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);overflow:hidden;border-radius:28px;background:radial-gradient(600px 300px at 0 0,#2e3d8f,transparent 70%),var(--dk);color:#fff}
+.h-ctaimg{order:2;min-height:320px}
+.h-ctab{padding:44px;align-self:center}.h-ctab h2{margin:0 0 8px}.h-ctab p{margin:0 0 22px;font-size:18px;color:#e6e9f8}
+.h-ctab .acts{display:flex;gap:10px;flex-wrap:wrap}.h-ctab .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.h-credit{margin:12px 0 0;font-size:13px;color:var(--mute)}.h-credit a{color:inherit}
+@media(max-width:1080px){.h-kgrid,.h-pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.home .hero .wrap{grid-template-columns:minmax(0,1fr);padding-block:28px 100px;gap:26px}.home .hero p{font-size:17px}.home .hero .acts .btn{flex:1 1 auto}.h-photo{border-radius:22px}.h-steps{grid-template-columns:minmax(0,1fr);gap:10px}.h-steps li{padding:18px}}
+@media(max-width:560px){.h-sec{padding-top:52px}.h-kgrid{grid-template-columns:minmax(0,1fr);gap:10px}.h-kgrid li{padding:16px}.h-kgrid b{font-size:19px}.h-pgrid{grid-template-columns:minmax(0,1fr);gap:14px}.h-cta{grid-template-columns:minmax(0,1fr)}.h-ctaimg{order:0;min-height:0;aspect-ratio:16/9;height:auto}.h-ctab{padding:22px 20px 24px}.h-ctab .btn{flex:1 1 auto}}
+</style>
 <style>
 .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:28px}
 .slist{display:flex;flex-direction:column;gap:8px}
@@ -318,12 +353,21 @@ function avPick(name,cur,photo,small){const t=(v,inner,l)=>`<label class="avo"><
 function avatar(p,size){const src=String(p.photo||'').startsWith('data:image/')?p.photo:'',sv=src?'':avSVG(p);return`<span class="av${sv?' ava':''}"${size?` style="width:${size}px;height:${size}px"`:''}>${src?`<img alt="" src="${esc(src)}">`:sv||ini(p.name)}</span>`}
 
 /* ---------- Inicio ---------- */
-function rHome(){const c=S.config;
- $('#pricenote').textContent=c.showPrices?'El valor incluye la visita a domicilio. La medicación se cobra aparte.':'El valor se consulta por WhatsApp. La medicación se cobra aparte.';
- $('#svcs').innerHTML=c.services.map(s=>`<div class="card svc"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="meta"><span></span><span>${c.showPrices&&+s.price?money(s.price):''}</span></div></div>`).join('');
- $('#hours').innerHTML=ORD.map(d=>{const l=(c.slots[d]||'').split(/[,\s]+/).filter(Boolean);return`<li><b>${DIAS[d]}</b><span>${l.length?esc(l.join(' · ')):'Sin visitas'}</span></li>`}).join('');
- const w=wa(c.phone,'Hola Enrique, quería hacer una consulta.');const ub=$('#urgbar');if(ub){ub.hidden=!c.urgent;{const wb=$('#wab');if(wb){wb.hidden=!c.urgent;if(c.urgent)wb.href=wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.')}}if(c.urgent)ub.innerHTML=`<b>Urgencias:</b> <a href="tel:+${esc(digits(c.urgent))}">${esc(c.urgent)}</a> · <a href="${esc(wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.'))}">WhatsApp</a><span class="wanote"> · Los WhatsApp pueden demorar en responderse: si es grave, llamá.</span>`}
- $('#contact').innerHTML=`<p>Atención exclusivamente a domicilio${c.zone?' en '+esc(c.zone):''}.</p>${c.phone?`<p><b>WhatsApp:</b> ${esc(c.phone)}${w?` · <a href="${esc(w)}">Escribir</a>`:''}</p>`:''}${c.urgent?'<p class="urg">'+`<b>Urgencias:</b> <a href="tel:+${esc(digits(c.urgent))}">${esc(c.urgent)}</a> · <a href="${esc(wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.'))}">WhatsApp</a><span class="wanote"> · Los WhatsApp pueden demorar en responderse: si es grave, llamá.</span>`+'</p>':''}`}
+function rHome(){const c=S.config,K=$('#keyfacts');
+ const w=wa(c.phone,'Hola Enrique, quería hacer una consulta.');const ub=$('#urgbar');if(ub){ub.hidden=!c.urgent;{const wb=$('#wab');if(wb){wb.hidden=!c.urgent;if(c.urgent)wb.href=wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.')}}if(c.urgent)ub.innerHTML=`<span class="dot"></span>Urgencias: <a href="tel:+${esc(digits(c.urgent))}">${esc(c.urgent)}</a> · <a href="${esc(wa(c.urgent,'Hola Enrique, tengo una urgencia con mi mascota.'))}">WhatsApp</a><span class="wanote"> · Si es grave, llamá.</span>`}
+ if(!K)return;const IC={"home": "<span class=\"h-ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 11l9-7 9 7\"/><path d=\"M5.5 9.5V20h13V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg></span>", "clock": "<span class=\"h-ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg></span>", "pin": "<span class=\"h-ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.4\"/></svg></span>", "phone": "<span class=\"h-ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.5 4h3.2l1.8 4.6-2.3 1.4a11 11 0 0 0 5.8 5.8l1.4-2.3 4.6 1.8v3.2a1.9 1.9 0 0 1-2 1.9A15.5 15.5 0 0 1 3.6 6a1.9 1.9 0 0 1 1.9-2z\"/></svg></span>", "steth": "<span class=\"h-ic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3.5v5.5a4 4 0 0 0 8 0V3.5\"/><path d=\"M10 13v1.5a5 5 0 0 0 10 0V12\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/></svg></span>", "phonew": "<span class=\"h-ic warm\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.5 4h3.2l1.8 4.6-2.3 1.4a11 11 0 0 0 5.8 5.8l1.4-2.3 4.6 1.8v3.2a1.9 1.9 0 0 1-2 1.9A15.5 15.5 0 0 1 3.6 6a1.9 1.9 0 0 1 1.9-2z\"/></svg></span>"};
+ const sv=c.services||[],pr=sv.map(s=>+s.price||0).filter(Boolean),price=c.showPrices&&pr.length?(sv.length>1?'Desde '+money(Math.min(...pr)):money(pr[0])):'';
+ const mn=t=>+t.slice(0,2)*60+ +t.slice(3,5),gr=a=>{if(a.length<3)return a.join(' · ');const m=a.map(mn),g=m[1]-m[0];return m.every((x,i)=>!i||x-m[i-1]===g)?a[0]+' a '+a[a.length-1]:a.join(' · ')};
+ const day=d=>{const l=(c.slots[d]||'').split(/[,\s]+/).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>x.padStart(5,'0')).sort();return[l.filter(t=>t<'14:00'),l.filter(t=>t>='14:00')].filter(x=>x.length).map(gr).join(' y ')};
+ const grp=[];ORD.forEach(d=>{const v=day(d),g=grp[grp.length-1];if(g&&g.v===v)g.d.push(d);else grp.push({v,d:[d]})});
+ const hrs=grp.filter(g=>g.v).map(g=>`<small><b style="display:inline;font-size:inherit">${g.d.length>1?DIAS[g.d[0]]+' a '+DIAS[g.d[g.d.length-1]].toLowerCase():DIAS[g.d[0]]}:</b> ${esc(g.v)}</small>`).join('');
+ const off=grp.filter(g=>!g.v).flatMap(g=>g.d).map(d=>DIAS[d]);
+ K.innerHTML=[
+  `<li>${IC.steth}<div><span class="k">${esc(sv.length===1?sv[0].name:'Consulta a domicilio')}</span><b>${price||'Consultá el valor'}</b><small>La medicación se cobra aparte.</small></div></li>`,
+  `<li>${IC.pin}<div><span class="k">Atiende en</span><b>${esc(c.zone||'Tu domicilio')}</b><small>Exclusivamente a domicilio, con turno.</small></div></li>`,
+  `<li>${IC.clock}<div><span class="k">Horarios de turnos</span>${hrs||'<b>A confirmar</b>'}${off.length?`<small>${esc(off.join(' y '))}: sin visitas</small>`:''}</div></li>`,
+  c.urgent?`<li class="u">${IC.phonew}<div><span class="k">Urgencias</span><b><a href="tel:+${esc(digits(c.urgent))}">${esc(c.urgent)}</a></b><small>Si es grave, llamá. El WhatsApp puede demorar.</small></div></li>`:(w?`<li>${IC.phone}<div><span class="k">WhatsApp</span><b><a href="${esc(w)}">${esc(c.phone)}</a></b></div></li>`:'')
+ ].join('')}
 
 /* ---------- Auth (dueños) ---------- */
 let AUTH='login';
