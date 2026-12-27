@@ -275,7 +275,7 @@ const MODE=document.body.dataset.mode||'public';
 const COLS=['clients','pets','appts','recs','moves'];
 let S={config:defaults().config,clients:[],pets:[],appts:[],recs:[],moves:[]},BUSY={},VET=null,VETOK=false,USER=null,READY=false;
 const SRC={};let unsubs=[],subKey='';
-const role=()=>!USER?null:(VET&&USER.uid===VET?'vet':'client');
+let ADM=[];const role=()=>!USER?null:(VET&&(USER.uid===VET||ADM.includes(USER.uid))?'vet':'client');
 const myEmail=()=>(USER&&USER.email||'').toLowerCase();
 const me=()=>USER?(S.clients.find(c=>c.ownerUid===USER.uid)||S.clients.find(c=>c.ownerEmail&&c.ownerEmail===myEmail())||null):null;
 const own=c=>({ownerUid:(c&&c.ownerUid)||'',ownerEmail:((c&&(c.ownerEmail||c.email))||'').toLowerCase()});
@@ -295,7 +295,7 @@ function resub(){const isV=role()==='vet';const k=USER?USER.uid+'|'+isV+'|'+USER
   else['clients','pets','appts','recs'].forEach(c=>{unsubs.push(onSnapshot(query(collection(db,c),where('ownerUid','==',USER.uid)),s=>setCol(c,'u',s),onErr));if(USER.emailVerified&&myEmail())unsubs.push(onSnapshot(query(collection(db,c),where('ownerEmail','==',myEmail())),s=>setCol(c,'e',s),onErr))})}
  sched()}
 onSnapshot(doc(db,'config','public'),s=>{if(s.exists()){const d=defaults().config;S.config={...d,...s.data(),slots:{...d.slots,...(s.data().slots||{})}}}sched()},onErr);
-onSnapshot(doc(db,'meta','vet'),s=>{VET=s.exists()?s.data().uid:null;VETOK=true;resub();sched()},onErr);
+onSnapshot(doc(db,'meta','vet'),s=>{VET=s.exists()?s.data().uid:null;ADM=s.exists()&&Array.isArray(s.data().admins)?s.data().admins:[];VETOK=true;resub();sched()},onErr);
 onSnapshot(collection(db,'busy'),s=>{BUSY={};s.docs.forEach(d=>BUSY[d.id]=d.data());sched()},onErr);
 onAuthStateChanged(auth,u=>{USER=u;READY=true;resub();sched()});
 const OTRO={id:'otro',name:'Otro',desc:'Contanos qué necesitás.',min:45,price:0};
