@@ -143,7 +143,7 @@ footer{margin-top:56px;background:var(--dk);color:#dfe3f7;padding:26px 0;font-si
 .mc .n{position:absolute;top:6px;right:6px;background:var(--sun);color:#2a1208;border-radius:999px;font-size:12px;font-weight:900;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}.mc .ev i{display:block;font-style:normal;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.mgrid{gap:3px}.mc{min-height:54px;padding:4px;align-items:center}.mc .ev{display:none}.mc .n{position:static;margin-top:2px}}
 .week{display:flex;gap:8px;margin:14px 0 20px}.week button{flex:1 0 96px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:8px;cursor:pointer;text-align:left}.week button span{display:block;font-size:13px;color:var(--mute)}.week button.on{border-color:var(--br);box-shadow:inset 0 0 0 1.5px var(--br)}
-.two+.card,.kpis+.two{margin-top:14px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpis div{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}.kpis b{display:block;font-size:clamp(20px,3vw,28px);font-weight:900}.kpis span{font-size:14px;color:var(--mute)}.kpis .main{background:var(--br);border-color:var(--br);color:light-dark(#fff,#10153a)}.kpis .main span{color:inherit;opacity:.85}
+.two+.card,.kpis+.two{margin-top:14px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.kpis div small{display:block;font-size:13px;margin-top:2px}.kpis div{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}.kpis b{display:block;font-size:clamp(20px,3vw,28px);font-weight:900}.kpis span{font-size:14px;color:var(--mute)}.kpis .main{background:var(--br);border-color:var(--br);color:light-dark(#fff,#10153a)}.kpis .main span{color:inherit;opacity:.85}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bars{display:grid;gap:10px}.bar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}.bar i{display:block;height:14px;border-radius:7px;background:var(--br);margin:2px 0}.bar i.g{background:var(--sun)}
 .legend{display:flex;gap:14px;font-size:14px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--br);margin-right:5px;vertical-align:-1px}.legend i.g{background:var(--sun)}
@@ -268,7 +268,7 @@ function planRead(d){return plan().map((l,i)=>i).filter(i=>('n'+i) in d).map(i=>
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const {initializeApp}=await import(FB+'firebase-app.js');
 const {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification}=await import(FB+'firebase-auth.js');
-const {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where}=await import(FB+'firebase-firestore.js');
+const {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where,increment}=await import(FB+'firebase-firestore.js');
 const fbApp=initializeApp({apiKey:"AIzaSyAND3Ryu8SVZHimnuyAM2KGsF8ImhTQH2I",authDomain:"enrique-cecchini-veterinario.firebaseapp.com",projectId:"enrique-cecchini-veterinario",storageBucket:"enrique-cecchini-veterinario.firebasestorage.app",messagingSenderId:"197750062484",appId:"1:197750062484:web:1e17011eedc1cd5c722381"});
 const auth=getAuth(fbApp),db=getFirestore(fbApp);auth.languageCode='es';
 const MODE=document.body.dataset.mode||'public';
@@ -295,9 +295,32 @@ function resub(){const isV=role()==='vet';const k=USER?USER.uid+'|'+isV+'|'+USER
   else['clients','pets','appts','recs'].forEach(c=>{unsubs.push(onSnapshot(query(collection(db,c),where('ownerUid','==',USER.uid)),s=>setCol(c,'u',s),onErr));if(USER.emailVerified&&myEmail())unsubs.push(onSnapshot(query(collection(db,c),where('ownerEmail','==',myEmail())),s=>setCol(c,'e',s),onErr))})}
  sched()}
 onSnapshot(doc(db,'config','public'),s=>{if(s.exists()){const d=defaults().config;S.config={...d,...s.data(),slots:{...d.slots,...(s.data().slots||{})}}}sched()},onErr);
-onSnapshot(doc(db,'meta','vet'),s=>{VET=s.exists()?s.data().uid:null;ADM=s.exists()&&Array.isArray(s.data().admins)?s.data().admins:[];VETOK=true;resub();sched()},onErr);
+onSnapshot(doc(db,'meta','vet'),s=>{VET=s.exists()?s.data().uid:null;ADM=s.exists()&&Array.isArray(s.data().admins)?s.data().admins:[];VETOK=true;resub();statsSub();sched()},onErr);
 onSnapshot(collection(db,'busy'),s=>{BUSY={};s.docs.forEach(d=>BUSY[d.id]=d.data());sched()},onErr);
-onAuthStateChanged(auth,u=>{USER=u;READY=true;resub();sched()});
+onAuthStateChanged(auth,u=>{USER=u;READY=true;resub();statsSub();sched()});
+let STATS=[];let statsUnsub=null;
+function statsSub(){const isV=role()==='vet';if(isV&&!statsUnsub){try{localStorage.setItem('vcNoCount','1')}catch(e){}statsUnsub=onSnapshot(collection(db,'stats'),s=>{STATS=s.docs.map(d=>({d:d.id.slice(2),n:+d.data().n||0,u:+d.data().u||0})).sort((a,b)=>a.d<b.d?-1:1);sched()},onErr)}if(!isV&&statsUnsub){statsUnsub();statsUnsub=null;STATS=[]}}
+const idDate=id=>{const t=parseInt(String(id||'').slice(0,8),36);return t>1.6e12&&t<4e12?ymd(new Date(t)):''};
+function vWeb(){const T=today(),by={};STATS.forEach(s=>by[s.d]=s);
+ const rng=n=>{let v=0,u=0;for(let i=0;i<n;i++){const s=by[addD(T,-i)];if(s){v+=s.n;u+=s.u}}return{v,u}};
+ const tot=STATS.reduce((a,s)=>({v:a.v+s.n,u:a.u+s.u}),{v:0,u:0}),hoy=by[T]||{n:0,u:0},w=rng(7),m=rng(30),since=STATS.length?STATS[0].d:'';
+ const days=[...Array(14)].map((_,i)=>addD(T,i-13)),mx=Math.max(1,...days.map(d=>(by[d]||{n:0}).n));
+ const dl=d=>{const x=pd(d);return DIAS[x.getDay()].slice(0,3)+' '+x.getDate()};
+ const cl=S.clients,self=cl.filter(c=>c.ownerUid),pets=S.pets;
+ const cDate=c=>c.created||idDate(c.id)||'';const pDate=p=>p.created||idDate(p.id)||'';
+ const nNew=(arr,f,n)=>arr.filter(x=>{const d=f(x);return d&&d>addD(T,-n)}).length;
+ const sp={};pets.forEach(p=>{const k=p.species||'Sin especie';sp[k]=(sp[k]||0)+1});
+ const last=cl.map(c=>({c,d:cDate(c)})).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,8);
+ const pc=c=>pets.filter(p=>p.clientId===c.id);
+ const fd=d=>d?fdL(d):'';
+ $('#vt').innerHTML=`<h3 style="margin:0 0 10px">Visitas a la página de turnos</h3>
+ <div class="kpis"><div class="main"><span>Hoy</span><b>${hoy.n}</b><small class="mute">${hoy.u} ${hoy.u===1?'persona':'personas'}</small></div><div><span>Últimos 7 días</span><b>${w.v}</b><small class="mute">${Math.round(w.v/7*10)/10} por día en promedio</small></div><div><span>Últimos 30 días</span><b>${m.v}</b><small class="mute">${Math.round(m.v/30*10)/10} por día en promedio</small></div><div><span>Desde que se cuenta</span><b>${tot.v}</b><small class="mute">${since?'desde el '+esc(fd(since).toLowerCase()):'todavía sin visitas'}</small></div></div>
+ <div class="two"><div class="card"><h3 style="margin:0">Últimos 14 días</h3><div class="bars" style="margin-top:12px">${days.slice().reverse().map(d=>{const s=by[d]||{n:0,u:0};return`<div class="bar"><b>${esc(dl(d))}</b><div><i style="width:${s.n/mx*100}%"></i><span class="mute" style="font-size:13px">${s.n} ${s.n===1?'visita':'visitas'} · ${s.u} ${s.u===1?'persona':'personas'}</span></div></div>`}).join('')}</div></div>
+ <div class="card"><h3 style="margin:0 0 10px">Cuentas y mascotas</h3><div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><span>Clientes</span><b>${cl.length}</b><small class="mute">${self.length} se registraron solos · ${nNew(cl,cDate,7)} nuevos en 7 días</small></div><div><span>Mascotas</span><b>${pets.length}</b><small class="mute">${nNew(pets,pDate,7)} nuevas en 7 días</small></div></div>
+ <p class="mute" style="margin:12px 0 0">${Object.entries(sp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)}: ${v}`).join(' · ')||'Todavía no hay mascotas.'}</p></div></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin:0 0 10px">Últimos registros</h3><div class="list">${last.length?last.map(({c,d})=>{const ps=pc(c);return`<div class="it"><div><b>${esc(c.name||c.email||'Sin nombre')}</b><br><span class="mute">${d?esc(fd(d)):'Sin fecha'} · ${c.ownerUid?'Se registró en la página':'Cargado desde el panel'}</span></div><span class="mute">${ps.length?esc(ps.map(p=>p.name).join(', ')):'Sin mascotas'}</span></div>`}).join(''):'<p class="empty">Todavía no hay clientes.</p>'}</div></div>
+ <p class="mute" style="margin-top:14px;font-size:14px">Una visita es cada vez que alguien abre la página. Personas son los celulares o compus distintos de cada día. No se cuentan las visitas desde los aparatos donde se abrió este panel.</p>`}
+
 const OTRO={id:'otro',name:'Otro',desc:'Contanos qué necesitás.',min:45,price:0};
 const OLDSVC=defaults().config.services;
 const svc=id=>S.config.services.find(s=>s.id===id)||OLDSVC.find(s=>s.id===id)||(id==='otro'?OTRO:{name:'Servicio',price:0,min:30});
@@ -455,8 +478,8 @@ function rPanel(){const el=$('#panel');
  if(!USER){el.innerHTML=VET?lg('Panel del veterinario',`<form data-f="login" class="grid" style="grid-template-columns:minmax(0,1fr)"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Clave<input name="pass" type="password" required autocomplete="current-password"></label><button class="btn">Entrar</button><button type="button" class="btn ghost sm" data-a="forgot">Olvidé mi clave</button></form>`):lg('Crear el panel del veterinario',`<p>Primera vez: creá la cuenta de Enrique con su email y una clave. Solo la primera cuenta creada acá queda como veterinario.</p><form data-f="vset" class="grid" style="grid-template-columns:minmax(0,1fr)"><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Clave (mínimo 6 caracteres)<input name="pass" type="password" minlength="6" required autocomplete="new-password"></label><button class="btn">Crear panel</button></form>`);return}
  if(role()!=='vet'){el.innerHTML=lg('Panel del veterinario',`<p>Entraste con ${esc(USER.email)}, que no es la cuenta del veterinario.</p><button class="btn ghost" data-a="logout">Salir</button>`);return}
  el.innerHTML=`<div class="ph"><h1>Panel de ${esc(first(S.config.name))}</h1><button class="btn ghost" data-a="logout">Salir</button></div>
- <nav class="tabs scroll">${[['agenda','Agenda'],['pacientes','Pacientes'],['recordatorios','Recordatorios'],['finanzas','Finanzas'],['ajustes','Ajustes']].map(([k,l])=>`<button data-a="vtab" data-k="${k}" class="${VT===k?'on':''}">${l}</button>`).join('')}</nav><div id="vt"></div>`;
- ({agenda:vAgenda,pacientes:vPac,recordatorios:vRec,finanzas:vFin,ajustes:vAj})[VT]()}
+ <nav class="tabs scroll">${[['agenda','Agenda'],['pacientes','Pacientes'],['recordatorios','Recordatorios'],['finanzas','Finanzas'],['web','Web'],['ajustes','Ajustes']].map(([k,l])=>`<button data-a="vtab" data-k="${k}" class="${VT===k?'on':''}">${l}</button>`).join('')}</nav><div id="vt"></div>`;
+ ({agenda:vAgenda,pacientes:vPac,recordatorios:vRec,finanzas:vFin,web:vWeb,ajustes:vAj})[VT]()}
 
 let AV='dia',AM=today().slice(0,7);
 const AVT=()=>`<div class="chips" style="margin-bottom:14px"><button class="chip ${AV==='dia'?'on':''}" data-a="av" data-k="dia">Día</button><button class="chip ${AV==='mes'?'on':''}" data-a="av" data-k="mes">Mes</button></div>`;

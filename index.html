@@ -372,7 +372,7 @@ function planRead(d){return plan().map((l,i)=>i).filter(i=>('n'+i) in d).map(i=>
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const {initializeApp}=await import(FB+'firebase-app.js');
 const {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,sendEmailVerification}=await import(FB+'firebase-auth.js');
-const {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where}=await import(FB+'firebase-firestore.js');
+const {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot,query,where,increment}=await import(FB+'firebase-firestore.js');
 const fbApp=initializeApp({apiKey:"AIzaSyAND3Ryu8SVZHimnuyAM2KGsF8ImhTQH2I",authDomain:"enrique-cecchini-veterinario.firebaseapp.com",projectId:"enrique-cecchini-veterinario",storageBucket:"enrique-cecchini-veterinario.firebasestorage.app",messagingSenderId:"197750062484",appId:"1:197750062484:web:1e17011eedc1cd5c722381"});
 const auth=getAuth(fbApp),db=getFirestore(fbApp);auth.languageCode='es';
 if(matchMedia('(min-width:761px)').matches)document.querySelectorAll('details.ac').forEach(d=>d.open=true);
@@ -400,9 +400,14 @@ function resub(){const isV=role()==='vet';const k=USER?USER.uid+'|'+isV+'|'+USER
   else['clients','pets','appts','recs'].forEach(c=>{unsubs.push(onSnapshot(query(collection(db,c),where('ownerUid','==',USER.uid)),s=>setCol(c,'u',s),onErr));if(USER.emailVerified&&myEmail())unsubs.push(onSnapshot(query(collection(db,c),where('ownerEmail','==',myEmail())),s=>setCol(c,'e',s),onErr))})}
  sched()}
 onSnapshot(doc(db,'config','public'),s=>{if(s.exists()){const d=defaults().config;S.config={...d,...s.data(),slots:{...d.slots,...(s.data().slots||{})}}}sched()},onErr);
-onSnapshot(doc(db,'meta','vet'),s=>{VET=s.exists()?s.data().uid:null;ADM=s.exists()&&Array.isArray(s.data().admins)?s.data().admins:[];VETOK=true;resub();sched()},onErr);
+onSnapshot(doc(db,'meta','vet'),s=>{VET=s.exists()?s.data().uid:null;ADM=s.exists()&&Array.isArray(s.data().admins)?s.data().admins:[];VETOK=true;resub();sched();setTimeout(countVisit,800)},onErr);
 onSnapshot(collection(db,'busy'),s=>{BUSY={};s.docs.forEach(d=>BUSY[d.id]=d.data());sched()},onErr);
-onAuthStateChanged(auth,u=>{USER=u;READY=true;resub();sched()});
+onAuthStateChanged(auth,u=>{USER=u;READY=true;resub();sched();setTimeout(countVisit,800)});
+let VISITED=false;
+function countVisit(){if(VISITED||MODE!=='public'||!READY||!VETOK)return;VISITED=true;
+ try{if(localStorage.getItem('vcNoCount')||role()==='vet')return;const d=today(),k='vcDay';const first=localStorage.getItem(k)!==d;
+  setDoc(doc(db,'stats','d_'+d),first?{n:increment(1),u:increment(1)}:{n:increment(1)},{merge:true}).then(()=>{if(first)localStorage.setItem(k,d)}).catch(e=>console.warn('visita',e&&e.code))}catch(e){}}
+
 const OTRO={id:'otro',name:'Otro',desc:'Contanos qué necesitás.',min:45,price:0};
 const OLDSVC=defaults().config.services;
 const svc=id=>S.config.services.find(s=>s.id===id)||OLDSVC.find(s=>s.id===id)||(id==='otro'?OTRO:{name:'Servicio',price:0,min:30});
